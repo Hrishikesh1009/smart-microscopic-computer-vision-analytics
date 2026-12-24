@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the telemetry HUD on rendered frames (blueprint section 7).
+"""Draw the telemetry HUD on rendered frames (blueprint section 11).
 
     python viz/hud_overlay.py outputs/render/flyby
 Writes <dir>/hud/frame_%05d.png (8-bit, ready for video encoding).
@@ -96,7 +96,7 @@ def overlay(image: Image.Image, scene: str, m: dict) -> Image.Image:
                 (f"surface T        {m['T_min_K']:4.0f} - {m['T_max_K']:4.0f} K", amber),
                 (f"recoil force     {m['recoil_N']:.3f} N", white), (f"YORP torque      {m['yorp_Nm']:.3f} N m", white)]
         panel(draw, (margin, margin + int(size * 3.2)), rows, f, pad)
-        key = [("yellow: to the Sun   grey: spin axis", dim), ("white: recoil force  cyan: YORP torque", dim),
+        key = [("yellow: to the Sun   grey: spin axis", dim), ("white: recoil force  cyan: YORP torque (unvalidated)", dim),
                ("colour is false colour of temperature", dim)]
         panel(draw, (margin, h - margin - int(size * 1.45) * len(key) - 2 * pad), key, f, pad)
         colour_bar(draw, w, h, m["tmin"], m["tmax"], f)

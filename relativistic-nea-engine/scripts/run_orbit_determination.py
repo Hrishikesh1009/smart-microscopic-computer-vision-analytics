@@ -45,11 +45,13 @@ def aberration_shift(obs: list, predicted: dict) -> tuple[np.ndarray, np.ndarray
 
 
 def fit(target: str, epoch: str = "2021-01-01", use_debias: bool = True, radar: bool = True,
-        offset_km: float = 1000.0, occultations_in_fit: bool = False) -> dict:
+        offset_km: float = 1000.0, occultations_in_fit: bool = False, before: str | None = None) -> dict:
     eph, eop = engine.ephemeris(), engine.eop_table()
     obs = astrometry.load_observations(target, eop, eph, radar=radar, use_debias=use_debias)
     held_out = np.array([k == "occultation" for k in obs.kind])
     train = obs if occultations_in_fit else obs.select(~held_out)
+    if before is not None:  # only what was known before this UTC date
+        train = train.select(np.array([iso[:10] < before for iso in train.iso]))
     t0 = engine.tdb_days(epoch)
     jpl = engine.jpl_solution(target, t0)
     guess = jpl.state.copy()
@@ -60,6 +62,10 @@ def fit(target: str, epoch: str = "2021-01-01", use_debias: bool = True, radar: 
         setattr(ng0, attr, getattr(jpl.nongrav, attr))
     opt = core.OdOptions()
     opt.estimate_A2 = True
+    # Stage 2 of the anomaly engine: studentized rejection with hysteresis.
+    opt.reject_chi, opt.recover_chi = 3.2, 2.5
+    opt.studentized = opt.reject_radar = True
+    opt.max_iterations = 40
     res = core.determine_orbit(prop, eop, t0, guess, ng0, train.obs, opt)
     return {"obs": obs, "train": train, "held_out": obs.select(held_out), "jpl": jpl, "epoch": t0,
             "prop": prop, "eop": eop, "res": res}

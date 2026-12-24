@@ -5,33 +5,33 @@
   "optical": 603,
   "delay": 22,
   "doppler": 7,
-  "rejected": 16
+  "rejected": 11
  },
  "converged": true,
- "iterations": 7,
- "normalised_rms": 0.4174648125942309,
+ "iterations": 6,
+ "normalised_rms": 0.4698299458295863,
  "optical_rms_arcsec": [
-  0.5005794133872328,
-  0.3295226213626727
+  0.7365753643203721,
+  0.34103935207636166
  ],
- "position_vs_jpl_m": 33197.06990756304,
- "velocity_vs_jpl_mm_s": 3.6308989375754313,
- "position_sigma_m": 10897.900914048203,
- "A2": -4.5259217075575737e-14,
- "A2_sigma": 2.3676876415496502e-16,
+ "position_vs_jpl_m": 10197.7544121916,
+ "velocity_vs_jpl_mm_s": 1.0371388943646949,
+ "position_sigma_m": 7073.790558636461,
+ "A2": -4.534788226147936e-14,
+ "A2_sigma": 2.367346303713321e-16,
  "A2_jpl": 0.0,
- "radar_rms_delay_us": 0.5965735590069837,
- "radar_rms_doppler_hz": 0.7264772002394849,
+ "radar_rms_delay_us": 0.6293353904149472,
+ "radar_rms_doppler_hz": 0.7311961980349246,
  "optical_rms_arcsec_with_aberration": [
-  11.027976171821615,
-  7.6295775170319295
+  11.146423354151372,
+  7.653441343207797
  ],
  "without_debias": {
   "optical_rms_arcsec": [
-   0.5102637774105748,
-   0.3673954188052114
+   0.7298103962172791,
+   0.37753065605691133
   ],
-  "position_vs_jpl_m": 45139.84386159008,
-  "A2": -4.5147991512081595e-14
+  "position_vs_jpl_m": 45645.008616767496,
+  "A2": -4.5146118476128776e-14
  }
 }

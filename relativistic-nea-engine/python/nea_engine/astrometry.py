@@ -7,15 +7,11 @@ from dataclasses import dataclass, field
 import erfa
 import numpy as np
 
-from . import core, debias, ingest
+from . import core, debias, ingest, weighting
 
 ARCSEC = np.pi / (180 * 3600)
 
-# Default 1-sigma (arcsec) when a record carries no formal uncertainty, loosely
-# after Veres et al. (2017).
-STATION_SIGMA = {"F51": 0.2, "F52": 0.2, "G96": 0.5, "703": 0.8, "704": 1.0, "691": 0.6, "568": 0.3,
-                 "T05": 0.8, "T08": 0.8, "M22": 0.6, "I41": 0.4}
-SIGMA_FLOOR = 0.1
+SIGMA_FLOOR = 0.1  # arcsec, lower limit on quoted uncertainties
 
 
 @dataclass
@@ -24,13 +20,16 @@ class ObservationSet:
     kind: list = field(default_factory=list)     # "optical" | "occultation" | "delay" | "doppler"
     station: list = field(default_factory=list)
     iso: list = field(default_factory=list)
+    flag: list = field(default_factory=list)     # de-weighting note codes ("" = none)
+
+    FIELDS = ("obs", "kind", "station", "iso", "flag")
 
     def __len__(self):
         return len(self.obs)
 
     def select(self, mask) -> "ObservationSet":
         idx = [i for i, m in enumerate(mask) if m]
-        return ObservationSet(*[[getattr(self, f)[i] for i in idx] for f in ("obs", "kind", "station", "iso")])
+        return ObservationSet(*[[getattr(self, f)[i] for i in idx] for f in self.FIELDS])
 
     @property
     def t(self) -> np.ndarray:
@@ -103,12 +102,14 @@ def optical_observations(rows: list[dict], obscodes: dict, eop, eph, *, use_debi
             d_ra, d_dec = debias.correction(row.get("astcat"), ra, dec, 2000.0 + t / 365.25)
             ra -= d_ra * ARCSEC / np.cos(dec)
             dec -= d_dec * ARCSEC
-        default = STATION_SIGMA.get(row.get("stn"), 1.0 if t > -1000 else 1.5)
+        default = weighting.veres_sigma(row.get("stn", ""), row.get("astcat"), row.get("mode"), 2000.0 + t / 365.25,
+                                        spacecraft=row.get("sys") in ("ICRF_KM", "ICRF_AU"))
         s_ra = float(row["rmsra"]) if row.get("rmsra") else default
         s_dec = float(row["rmsdec"]) if row.get("rmsdec") else default
         if not occ:
-            # Night-batch de-weighting: correlated errors within one tracklet.
-            inflate = max(1.0, np.sqrt(per_night[(row.get("stn"), row["obstime"][:10])] / 4.0))
+            # Night-batch and observer-flag de-weighting.
+            inflate = (weighting.night_inflation(per_night[(row.get("stn"), row["obstime"][:10])]) *
+                       weighting.flag_inflation(row.get("notes")))
             s_ra, s_dec = max(s_ra, SIGMA_FLOOR) * inflate, max(s_dec, SIGMA_FLOOR) * inflate
         else:
             s_ra, s_dec = max(s_ra, 0.0002), max(s_dec, 0.0002)
@@ -123,6 +124,7 @@ def optical_observations(rows: list[dict], obscodes: dict, eop, eph, *, use_debi
         out.kind.append("occultation" if occ else "optical")
         out.station.append(row.get("stn"))
         out.iso.append(row["obstime"])
+        out.flag.append(weighting.flags(row.get("notes")))
     return out
 
 
@@ -157,6 +159,7 @@ def radar_observations(payload: dict, eop, eph) -> ObservationSet:
         out.kind.append("delay" if o.type == 1 else "doppler")
         out.station.append(f"{row['xmit']}>{row['rcvr']}")
         out.iso.append(row["epoch"])
+        out.flag.append("")
     return out
 
 
@@ -166,6 +169,6 @@ def load_observations(desig: str, eop, eph, *, radar: bool = True, use_debias: b
                                use_debias=use_debias, include_occultations=include_occultations)
     if radar:
         r = radar_observations(ingest.fetch_radar(desig), eop, eph)
-        for f in ("obs", "kind", "station", "iso"):
+        for f in ObservationSet.FIELDS:
             getattr(obs, f).extend(getattr(r, f))
     return obs

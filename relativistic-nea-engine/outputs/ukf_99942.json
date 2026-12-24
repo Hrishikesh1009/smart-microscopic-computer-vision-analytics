@@ -6,19 +6,19 @@
  "batches": 26,
  "passes": 2,
  "state": [
-  -0.4165050135108814,
-  0.9124859996758065,
-  0.329277073904226,
-  -0.015082364076204974,
-  -0.0037189326827899234,
-  -0.0017639617972352868
+  -0.41650501368777626,
+  0.9124859995724734,
+  0.32927707375620036,
+  -0.015082364077201663,
+  -0.003718932684534897,
+  -0.0017639617948525695
  ],
- "A2": -2.933758634757708e-14,
- "A2_sigma": 2.0069402557159227e-16,
+ "A2": -2.934564286906265e-14,
+ "A2_sigma": 2.0039161196424437e-16,
  "A2_jpl": -2.901766637153165e-14,
- "position_vs_jpl_m": 1080.6863584804241,
- "position_sigma_m": 758.73196441292,
- "optical_rms_arcsec_inliers": 0.604978645248905,
+ "position_vs_jpl_m": 1088.3477637193837,
+ "position_sigma_m": 757.7428462884276,
+ "optical_rms_arcsec_inliers": 0.6049981766639025,
  "optical_fraction_within_3_arcsec": 0.9928563924782015,
  "history": [
   {
@@ -26,422 +26,422 @@
    "batch_from": "2020-10-31T04:11:15.072Z",
    "measurements": 1252,
    "accepted": 1252,
-   "position_vs_jpl_m": 349209.865539581,
-   "position_sigma_m": 400681.343041326
+   "position_vs_jpl_m": 352306.7113953706,
+   "position_sigma_m": 400469.1751553008
   },
   {
    "pass": 1,
    "batch_from": "2021-02-10T21:27:38.016Z",
    "measurements": 1252,
    "accepted": 1250,
-   "position_vs_jpl_m": 370748.4343972573,
-   "position_sigma_m": 349400.85347102105
+   "position_vs_jpl_m": 407139.2534529587,
+   "position_sigma_m": 349234.4348748326
   },
   {
    "pass": 1,
    "batch_from": "2021-02-20T11:14:05.889Z",
    "measurements": 1252,
    "accepted": 1252,
-   "position_vs_jpl_m": 150282.5749666961,
-   "position_sigma_m": 274606.1299119396
+   "position_vs_jpl_m": 156535.01001385727,
+   "position_sigma_m": 274506.7883325845
   },
   {
    "pass": 1,
    "batch_from": "2021-02-27T16:04:05.609Z",
    "measurements": 1251,
    "accepted": 1251,
-   "position_vs_jpl_m": 251745.61557446318,
-   "position_sigma_m": 186786.8276710052
+   "position_vs_jpl_m": 249049.60505546862,
+   "position_sigma_m": 186712.25648266214
   },
   {
    "pass": 1,
    "batch_from": "2021-03-03T08:04:05.449Z",
    "measurements": 1251,
    "accepted": 1248,
-   "position_vs_jpl_m": 45106.85359800861,
-   "position_sigma_m": 20472.211030173716
+   "position_vs_jpl_m": 45722.727878233716,
+   "position_sigma_m": 20439.659602395688
   },
   {
    "pass": 1,
    "batch_from": "2021-03-05T18:55:33.312Z",
    "measurements": 1249,
    "accepted": 1247,
-   "position_vs_jpl_m": 21621.905417924383,
-   "position_sigma_m": 8101.840884210804
+   "position_vs_jpl_m": 21672.6113087423,
+   "position_sigma_m": 8098.916251169625
   },
   {
    "pass": 1,
    "batch_from": "2021-03-09T20:44:41.568Z",
    "measurements": 1249,
    "accepted": 1248,
-   "position_vs_jpl_m": 11253.162964088726,
-   "position_sigma_m": 4675.356005560827
+   "position_vs_jpl_m": 11247.494858592094,
+   "position_sigma_m": 4673.182266793237
   },
   {
    "pass": 1,
    "batch_from": "2021-03-19T16:29:36.672Z",
    "measurements": 1250,
    "accepted": 1249,
-   "position_vs_jpl_m": 3033.928860657602,
-   "position_sigma_m": 3167.9962458847963
+   "position_vs_jpl_m": 3073.8744884973244,
+   "position_sigma_m": 3165.297768870553
   },
   {
    "pass": 1,
    "batch_from": "2020-06-08T04:03:43.200Z",
    "measurements": 6,
    "accepted": 6,
-   "position_vs_jpl_m": 3069.5721365945424,
-   "position_sigma_m": 3167.609765886343
+   "position_vs_jpl_m": 3108.7694318682543,
+   "position_sigma_m": 3164.9126359322586
   },
   {
    "pass": 1,
    "batch_from": "2020-01-08T18:41:42.749Z",
    "measurements": 100,
    "accepted": 98,
-   "position_vs_jpl_m": 3660.4180316976363,
-   "position_sigma_m": 3140.0979924360886
+   "position_vs_jpl_m": 3681.66811186562,
+   "position_sigma_m": 3137.4004419097873
   },
   {
    "pass": 1,
    "batch_from": "2019-02-04T20:37:00.883Z",
    "measurements": 4,
    "accepted": 4,
-   "position_vs_jpl_m": 3671.0619992107904,
-   "position_sigma_m": 3138.932814869268
+   "position_vs_jpl_m": 3746.046522741844,
+   "position_sigma_m": 3130.2472942664144
   },
   {
    "pass": 1,
    "batch_from": "2015-01-03T05:37:07.104Z",
    "measurements": 12,
    "accepted": 12,
-   "position_vs_jpl_m": 3523.758131907352,
-   "position_sigma_m": 3127.429883561279
+   "position_vs_jpl_m": 3601.5993317144157,
+   "position_sigma_m": 3119.225780482976
   },
   {
    "pass": 1,
    "batch_from": "2014-01-13T08:00:25.632Z",
    "measurements": 14,
    "accepted": 14,
-   "position_vs_jpl_m": 2170.3753132716497,
-   "position_sigma_m": 2984.252921606638
+   "position_vs_jpl_m": 2261.113630352201,
+   "position_sigma_m": 2980.4068073145204
   },
   {
    "pass": 1,
    "batch_from": "2013-02-11T20:23:00.384Z",
    "measurements": 1168,
    "accepted": 1168,
-   "position_vs_jpl_m": 2281.3264581964554,
-   "position_sigma_m": 2299.809476292828
+   "position_vs_jpl_m": 2402.226997000199,
+   "position_sigma_m": 2296.310210839246
   },
   {
    "pass": 1,
    "batch_from": "2013-02-02T22:02:32.352Z",
    "measurements": 1178,
    "accepted": 1178,
-   "position_vs_jpl_m": 2207.7706186001715,
-   "position_sigma_m": 2277.8827201939093
+   "position_vs_jpl_m": 2321.5423819233397,
+   "position_sigma_m": 2274.656055021592
   },
   {
    "pass": 1,
    "batch_from": "2013-01-19T20:56:22.272Z",
    "measurements": 1178,
    "accepted": 1178,
-   "position_vs_jpl_m": 2139.568810575228,
-   "position_sigma_m": 2242.2578857981075
+   "position_vs_jpl_m": 2231.3307970024152,
+   "position_sigma_m": 2235.4107851399194
   },
   {
    "pass": 1,
    "batch_from": "2013-01-11T01:27:13.248Z",
    "measurements": 1171,
    "accepted": 1171,
-   "position_vs_jpl_m": 2198.002588947355,
-   "position_sigma_m": 2140.277675454334
+   "position_vs_jpl_m": 2284.6068481557472,
+   "position_sigma_m": 2135.2430703397786
   },
   {
    "pass": 1,
    "batch_from": "2012-12-03T01:22:55.776Z",
    "measurements": 1160,
    "accepted": 1160,
-   "position_vs_jpl_m": 1777.1415625770253,
-   "position_sigma_m": 1447.2547888873014
+   "position_vs_jpl_m": 1771.439260488189,
+   "position_sigma_m": 1444.9426379110237
   },
   {
    "pass": 1,
    "batch_from": "2011-12-17T19:42:14.400Z",
    "measurements": 84,
    "accepted": 84,
-   "position_vs_jpl_m": 1723.4542289194003,
-   "position_sigma_m": 1446.7662083448165
+   "position_vs_jpl_m": 1713.5328740307225,
+   "position_sigma_m": 1444.4283556825942
   },
   {
    "pass": 1,
    "batch_from": "2011-05-30T05:56:53.376Z",
    "measurements": 48,
    "accepted": 48,
-   "position_vs_jpl_m": 1743.7469761714171,
-   "position_sigma_m": 1445.3324959396004
+   "position_vs_jpl_m": 1758.8832229463142,
+   "position_sigma_m": 1441.2329547177596
   },
   {
    "pass": 1,
    "batch_from": "2011-03-04T19:35:24.000Z",
    "measurements": 146,
    "accepted": 146,
-   "position_vs_jpl_m": 1762.2716669724323,
-   "position_sigma_m": 1445.0285075495133
+   "position_vs_jpl_m": 1751.9049983918162,
+   "position_sigma_m": 1440.3222727213868
   },
   {
    "pass": 1,
    "batch_from": "2007-12-13T15:51:25.603Z",
    "measurements": 50,
    "accepted": 50,
-   "position_vs_jpl_m": 1758.4299065766143,
-   "position_sigma_m": 1415.9487864797488
+   "position_vs_jpl_m": 1751.5946077860992,
+   "position_sigma_m": 1437.6322973303513
   },
   {
    "pass": 1,
    "batch_from": "2005-01-24T01:38:41.856Z",
    "measurements": 1365,
    "accepted": 1365,
-   "position_vs_jpl_m": 1136.1439758549448,
-   "position_sigma_m": 760.8054582089305
+   "position_vs_jpl_m": 1137.074726780321,
+   "position_sigma_m": 760.2245116575701
   },
   {
    "pass": 1,
    "batch_from": "2004-12-18T10:09:22.752Z",
    "measurements": 1374,
    "accepted": 1374,
-   "position_vs_jpl_m": 1080.0415517832905,
-   "position_sigma_m": 758.7315384430229
+   "position_vs_jpl_m": 1087.6239151771397,
+   "position_sigma_m": 757.734324223268
   },
   {
    "pass": 1,
    "batch_from": "2004-06-19T04:05:00.960Z",
    "measurements": 12,
    "accepted": 12,
-   "position_vs_jpl_m": 1080.122176440309,
-   "position_sigma_m": 758.7310715421232
+   "position_vs_jpl_m": 1087.7036684205789,
+   "position_sigma_m": 757.7338618614958
   },
   {
    "pass": 1,
    "batch_from": "2004-03-15T02:35:21.696Z",
    "measurements": 12,
    "accepted": 12,
-   "position_vs_jpl_m": 1080.4289331871475,
-   "position_sigma_m": 758.7309608815917
+   "position_vs_jpl_m": 1088.145177105385,
+   "position_sigma_m": 757.7337035132742
   },
   {
    "pass": 2,
    "batch_from": "2020-10-31T04:11:15.072Z",
    "measurements": 1252,
    "accepted": 1252,
-   "position_vs_jpl_m": 309609.709685947,
-   "position_sigma_m": 400706.1346815896
+   "position_vs_jpl_m": 312747.83345683,
+   "position_sigma_m": 400493.9593263238
   },
   {
    "pass": 2,
    "batch_from": "2021-02-10T21:27:38.016Z",
    "measurements": 1252,
    "accepted": 1250,
-   "position_vs_jpl_m": 341255.62833058054,
-   "position_sigma_m": 349248.70564875053
+   "position_vs_jpl_m": 377649.52178805403,
+   "position_sigma_m": 349082.21465479786
   },
   {
    "pass": 2,
    "batch_from": "2021-02-20T11:14:05.889Z",
    "measurements": 1252,
    "accepted": 1252,
-   "position_vs_jpl_m": 131986.44690872636,
-   "position_sigma_m": 274491.57201056514
+   "position_vs_jpl_m": 138255.72779936466,
+   "position_sigma_m": 274392.10584498546
   },
   {
    "pass": 2,
    "batch_from": "2021-02-27T16:04:05.609Z",
    "measurements": 1251,
    "accepted": 1251,
-   "position_vs_jpl_m": 243246.09237898022,
-   "position_sigma_m": 186748.94359699756
+   "position_vs_jpl_m": 240536.69393558207,
+   "position_sigma_m": 186669.69699186613
   },
   {
    "pass": 2,
    "batch_from": "2021-03-03T08:04:05.449Z",
    "measurements": 1251,
    "accepted": 1248,
-   "position_vs_jpl_m": 45208.25407131116,
-   "position_sigma_m": 20472.812945556463
+   "position_vs_jpl_m": 45824.81661299802,
+   "position_sigma_m": 20440.278353147958
   },
   {
    "pass": 2,
    "batch_from": "2021-03-05T18:55:33.312Z",
    "measurements": 1249,
    "accepted": 1247,
-   "position_vs_jpl_m": 21627.197203224157,
-   "position_sigma_m": 8101.835536256539
+   "position_vs_jpl_m": 21678.117537975148,
+   "position_sigma_m": 8098.8999730081105
   },
   {
    "pass": 2,
    "batch_from": "2021-03-09T20:44:41.568Z",
    "measurements": 1249,
    "accepted": 1248,
-   "position_vs_jpl_m": 11246.244289691054,
-   "position_sigma_m": 4675.363209087214
+   "position_vs_jpl_m": 11240.599257490217,
+   "position_sigma_m": 4673.191550153912
   },
   {
    "pass": 2,
    "batch_from": "2021-03-19T16:29:36.672Z",
    "measurements": 1250,
    "accepted": 1249,
-   "position_vs_jpl_m": 3023.602191338763,
-   "position_sigma_m": 3168.022972512048
+   "position_vs_jpl_m": 3063.4564744311974,
+   "position_sigma_m": 3165.325195735898
   },
   {
    "pass": 2,
    "batch_from": "2020-06-08T04:03:43.200Z",
    "measurements": 6,
    "accepted": 6,
-   "position_vs_jpl_m": 3059.371746764276,
-   "position_sigma_m": 3167.636483571005
+   "position_vs_jpl_m": 3098.4743048808145,
+   "position_sigma_m": 3164.9400534666843
   },
   {
    "pass": 2,
    "batch_from": "2020-01-08T18:41:42.749Z",
    "measurements": 100,
    "accepted": 98,
-   "position_vs_jpl_m": 3655.970966633799,
-   "position_sigma_m": 3140.123076760672
+   "position_vs_jpl_m": 3676.912098600963,
+   "position_sigma_m": 3137.4262677002416
   },
   {
    "pass": 2,
    "batch_from": "2019-02-04T20:37:00.883Z",
    "measurements": 4,
    "accepted": 4,
-   "position_vs_jpl_m": 3667.0508176514,
-   "position_sigma_m": 3138.9578404889876
+   "position_vs_jpl_m": 3743.9225590918086,
+   "position_sigma_m": 3130.272768799887
   },
   {
    "pass": 2,
    "batch_from": "2015-01-03T05:37:07.104Z",
    "measurements": 12,
    "accepted": 12,
-   "position_vs_jpl_m": 3531.905010314789,
-   "position_sigma_m": 3127.454497090799
+   "position_vs_jpl_m": 3611.1138859124944,
+   "position_sigma_m": 3119.2508752441604
   },
   {
    "pass": 2,
    "batch_from": "2014-01-13T08:00:25.632Z",
    "measurements": 14,
    "accepted": 14,
-   "position_vs_jpl_m": 2313.384615820795,
-   "position_sigma_m": 2984.273434647167
+   "position_vs_jpl_m": 2399.1969180584365,
+   "position_sigma_m": 2980.4280803310726
   },
   {
    "pass": 2,
    "batch_from": "2013-02-11T20:23:00.384Z",
    "measurements": 1168,
    "accepted": 1168,
-   "position_vs_jpl_m": 2270.970746322759,
-   "position_sigma_m": 2299.819127339915
+   "position_vs_jpl_m": 2391.6782050455654,
+   "position_sigma_m": 2296.3226402532337
   },
   {
    "pass": 2,
    "batch_from": "2013-02-02T22:02:32.352Z",
    "measurements": 1178,
    "accepted": 1178,
-   "position_vs_jpl_m": 2189.763158388245,
-   "position_sigma_m": 2277.8923275041057
+   "position_vs_jpl_m": 2303.410386386709,
+   "position_sigma_m": 2274.668640288356
   },
   {
    "pass": 2,
    "batch_from": "2013-01-19T20:56:22.272Z",
    "measurements": 1178,
    "accepted": 1178,
-   "position_vs_jpl_m": 2113.012874848733,
-   "position_sigma_m": 2242.2672794970576
+   "position_vs_jpl_m": 2203.6595600725227,
+   "position_sigma_m": 2235.423331593209
   },
   {
    "pass": 2,
    "batch_from": "2013-01-11T01:27:13.248Z",
    "measurements": 1171,
    "accepted": 1171,
-   "position_vs_jpl_m": 2147.813638144565,
-   "position_sigma_m": 2140.2800465505443
+   "position_vs_jpl_m": 2234.441107137957,
+   "position_sigma_m": 2135.2489288456322
   },
   {
    "pass": 2,
    "batch_from": "2012-12-03T01:22:55.776Z",
    "measurements": 1160,
    "accepted": 1160,
-   "position_vs_jpl_m": 1747.6114520578274,
-   "position_sigma_m": 1447.2524937600529
+   "position_vs_jpl_m": 1741.9904331621574,
+   "position_sigma_m": 1444.9331137974127
   },
   {
    "pass": 2,
    "batch_from": "2011-12-17T19:42:14.400Z",
    "measurements": 84,
    "accepted": 84,
-   "position_vs_jpl_m": 1694.5270941591448,
-   "position_sigma_m": 1446.7639185207072
+   "position_vs_jpl_m": 1684.7163840732792,
+   "position_sigma_m": 1444.4188470364638
   },
   {
    "pass": 2,
    "batch_from": "2011-05-30T05:56:53.376Z",
    "measurements": 48,
    "accepted": 48,
-   "position_vs_jpl_m": 1714.7412871469023,
-   "position_sigma_m": 1445.3302167775346
+   "position_vs_jpl_m": 1729.8965727173393,
+   "position_sigma_m": 1441.2235567904647
   },
   {
    "pass": 2,
    "batch_from": "2011-03-04T19:35:24.000Z",
    "measurements": 146,
    "accepted": 146,
-   "position_vs_jpl_m": 1733.103266773285,
-   "position_sigma_m": 1445.026231207004
+   "position_vs_jpl_m": 1723.02539079538,
+   "position_sigma_m": 1440.3129039666755
   },
   {
    "pass": 2,
    "batch_from": "2007-12-13T15:51:25.603Z",
    "measurements": 50,
    "accepted": 50,
-   "position_vs_jpl_m": 1730.8782016816297,
-   "position_sigma_m": 1415.9467182786143
+   "position_vs_jpl_m": 1722.8649320059146,
+   "position_sigma_m": 1437.6230191700372
   },
   {
    "pass": 2,
    "batch_from": "2005-01-24T01:38:41.856Z",
    "measurements": 1365,
    "accepted": 1365,
-   "position_vs_jpl_m": 1136.3912336786698,
-   "position_sigma_m": 760.8064665038149
+   "position_vs_jpl_m": 1137.2917063426387,
+   "position_sigma_m": 760.2337560596309
   },
   {
    "pass": 2,
    "batch_from": "2004-12-18T10:09:22.752Z",
    "measurements": 1374,
    "accepted": 1374,
-   "position_vs_jpl_m": 1080.2990051010602,
-   "position_sigma_m": 758.7325419727273
+   "position_vs_jpl_m": 1087.8265053871492,
+   "position_sigma_m": 757.743467026236
   },
   {
    "pass": 2,
    "batch_from": "2004-06-19T04:05:00.960Z",
    "measurements": 12,
    "accepted": 12,
-   "position_vs_jpl_m": 1080.379629284842,
-   "position_sigma_m": 758.7320750736437
+   "position_vs_jpl_m": 1087.9062625981348,
+   "position_sigma_m": 757.7430046462383
   },
   {
    "pass": 2,
    "batch_from": "2004-03-15T02:35:21.696Z",
    "measurements": 12,
    "accepted": 12,
-   "position_vs_jpl_m": 1080.6863584804241,
-   "position_sigma_m": 758.73196441292
+   "position_vs_jpl_m": 1088.3477637193837,
+   "position_sigma_m": 757.7428462884276
   }
  ],
  "least_squares": {
-  "position_vs_jpl_m": 1310.0331987044901,
-  "position_sigma_m": 778.5140045802746,
-  "A2": -2.9342423744117646e-14,
-  "A2_sigma": 2.030775944426487e-16
+  "position_vs_jpl_m": 1209.7653137972202,
+  "position_sigma_m": 774.1756042476762,
+  "A2": -2.934022387291163e-14,
+  "A2_sigma": 2.0233248834329265e-16
  }
 }

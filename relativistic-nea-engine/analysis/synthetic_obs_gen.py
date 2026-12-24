@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic lightcurves and delay-Doppler images (blueprint section 8.3).
+"""Synthetic lightcurves and delay-Doppler images (blueprint section 12.2).
 
 A facet model (DAMIT shape) is turned with the quaternion spin integrator and
   * lightcurves are computed with Hapke or Lommel-Seeliger scattering and

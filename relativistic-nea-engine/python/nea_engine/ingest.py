@@ -199,7 +199,9 @@ def fetch_radar(desig: str, max_age_h: float = 24.0) -> dict:
     def produce():
         return request("GET", URL["radar"], params={"des": desig, "observer": "true", "coords": "true"}).content
 
-    return json.loads(cached(f"obs/{desig}_radar.json", produce, max_age_h).read_text())
+    data = json.loads(cached(f"obs/{desig}_radar.json", produce, max_age_h).read_text())
+    # With no measurements the API sends its JSON object wrapped in a string.
+    return json.loads(data) if isinstance(data, str) else data
 
 
 def fetch_debias() -> Path:

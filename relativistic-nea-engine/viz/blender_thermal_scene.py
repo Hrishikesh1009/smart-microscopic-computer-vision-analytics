@@ -1,4 +1,4 @@
-"""Blender / Cycles scenes (blueprint section 7).
+"""Blender / Cycles scenes (blueprint section 11).
 
     blender --background --python viz/blender_thermal_scene.py -- --scene thermal
     python viz/blender_thermal_scene.py --scene flyby        # with the bpy module
@@ -452,6 +452,8 @@ def flyby_scene(args, out: Path) -> list[dict]:
                 far = v if v.x > w2.x else w2
                 labels.append({"x": float(far.x), "y": float(1 - far.y),
                                "text": f"{int(year)} keyhole, {width_m:.0f} m wide"})
+        if args.only and n not in args.only:        # stills: render chosen moments only
+            continue
         render(scene, out, n)
         meta.append({"labels": labels, "frame": n, "jd_tdb": float(x + 2451545.0),
                      "range_km": float(np.linalg.norm(p) * re), "speed_km_s": float(np.interp(x, t, d["speed_km_s"])),
@@ -475,6 +477,8 @@ def main() -> None:
     ap.add_argument("--percentage", type=int, default=100, help="resolution percentage for previews")
     ap.add_argument("--samples", type=int, default=128)
     ap.add_argument("--frames", type=int, default=None)
+    ap.add_argument("--only", type=lambda text: {int(v) for v in text.split(",")}, default=None,
+                    help="flyby: render just these frame numbers of the animation, e.g. 88,236,299")
     ap.add_argument("--tmin", type=float, default=150.0)
     ap.add_argument("--tmax", type=float, default=380.0)
     ap.add_argument("--out", type=Path, default=None)

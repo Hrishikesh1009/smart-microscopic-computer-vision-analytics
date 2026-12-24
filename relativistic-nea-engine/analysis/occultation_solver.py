@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stellar occultation predictor (blueprint section 6): asteroid sky track,
+"""Stellar occultation predictor (blueprint section 10): asteroid sky track,
 Gaia DR4 stars, Besselian fundamental plane, WGS84 ground track, 3-D shape
 silhouette, 1-sigma limits and disappearance/reappearance times.
 
@@ -560,7 +560,7 @@ def main() -> None:
         if len(products) >= args.tracks:
             break
         e = events[i]
-        trk = ground_track(orbit, e, sil, step_s=max(0.05, 1.0 / e["speed_km_s"]))
+        trk = ground_track(orbit, e, sil, step_s=0.05)
         lon, lat, alt = trk["lines"]["centre"]
         ok = np.isfinite(lon)
         if not ok.any():

@@ -65,13 +65,13 @@
   "thermal_inertia_sensitivity": [
    {
     "thermal_inertia": 100.0,
-    "A2_au_d2": -1.2966513158245164e-14,
-    "dadt_m_per_yr": -89.02913088972296
+    "A2_au_d2": -1.2964801967602528e-14,
+    "dadt_m_per_yr": -89.01738171599823
    },
    {
     "thermal_inertia": 300.0,
-    "A2_au_d2": -2.336483369585517e-14,
-    "dadt_m_per_yr": -160.42484297346894
+    "A2_au_d2": -2.335568131164796e-14,
+    "dadt_m_per_yr": -160.36200196127146
    },
    {
     "thermal_inertia": 600.0,

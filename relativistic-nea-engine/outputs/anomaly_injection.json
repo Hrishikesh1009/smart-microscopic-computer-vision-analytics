@@ -1,0 +1,189 @@
+{
+ "baseline": {
+  "observations": 9576,
+  "used": 9409,
+  "converged": true,
+  "normalised_rms": 0.3431266128549464,
+  "optical_rms_arcsec": [
+   0.48839968794382943,
+   0.423900085525189
+  ],
+  "position_vs_jpl_m": 220.3315450483967,
+  "position_sigma_m": 118.28906752236992,
+  "A2": -2.897441463913695e-14,
+  "A2_sigma": 1.5137887286616745e-16,
+  "tiers": {
+   "ESCALATED_PHYSICAL": 12,
+   "NOMINAL": 9405,
+   "QUARANTINED_SENSOR_FAULT": 158,
+   "REJECTED_CHI2": 1
+  },
+  "wobble_on_real_data": {
+   "period_d": 0.6072621289732224,
+   "power": 0.034375399187464135,
+   "amplitude_mas": 36.372139926927275,
+   "position_angle_deg": 135.0,
+   "fap": 0.0008335812656246358,
+   "detected": false,
+   "nights": 1093,
+   "median_night_sigma_mas": 500.0
+  }
+ },
+ "A_clock_glitch": {
+  "eligible_station_nights": 390,
+  "detected_fraction": 0.0,
+  "median_expected_sigma": 0.1496097155992893,
+  "typical_station_night": {
+   "station": "D20",
+   "night": "2013-01-30",
+   "expected_sigma": 0.14974060909322034,
+   "quarantined": "0/5",
+   "state_shift_m": 0.003000158357761382,
+   "event": null,
+   "pass": false
+  },
+  "most_sensitive_station_night": {
+   "station": "Z80",
+   "night": "2021-03-05",
+   "expected_sigma": 2.4368627874875637,
+   "quarantined": "2/5",
+   "state_shift_m": 0.549349322134477,
+   "event": null,
+   "pass": false
+  },
+  "detected_fraction_by_glitch_s": {
+   "2.5": 0.0,
+   "10": 0.017948717948717947,
+   "30": 0.06923076923076923,
+   "100": 0.4666666666666667,
+   "300": 0.8025641025641026
+  },
+  "most_sensitive_night_at_detectable_size": {
+   "glitch_s": 9.0,
+   "quarantined": "5/5",
+   "state_shift_m": 1.151409737135858,
+   "event": {
+    "station": "Z80",
+    "night": "2021-03-05",
+    "points": 5,
+    "significance": 9.61433283410291,
+    "mean_residual_arcsec": [
+     0.4397174670868231,
+     -0.40514174801500363
+    ],
+    "peers": 98,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 10.0045446013113,
+    "clock_error_sigma_s": 1.0408853837684608
+   },
+   "pass": true
+  },
+  "pass": false
+ },
+ "B_binary_wobble": {
+  "as_specified": {
+   "amplitude_mas": 5.0,
+   "search": {
+    "period_d": 0.6072621289732224,
+    "power": 0.03437584422936118,
+    "amplitude_mas": 36.37325796873881,
+    "position_angle_deg": 135.0,
+    "fap": 0.0008333775187389343,
+    "detected": false,
+    "nights": 1093,
+    "median_night_sigma_mas": 500.0
+   },
+   "newly_quarantined": 0,
+   "recovered": false,
+   "pass": false
+  },
+  "smallest_recoverable_linearised_mas": 35,
+  "amplitude_uncertainty_bound_mas": 8.43771486943309,
+  "smallest_passing_full_pipeline": {
+   "amplitude_mas": 50.0,
+   "search": {
+    "period_d": 4.169442082618787,
+    "power": 0.06260955559003173,
+    "amplitude_mas": 41.06197635866835,
+    "position_angle_deg": 45.0,
+    "fap": 1.1205485240693215e-10,
+    "detected": true,
+    "nights": 1092,
+    "median_night_sigma_mas": 500.0
+   },
+   "newly_quarantined": 5,
+   "recovered": true,
+   "pass": false
+  },
+  "pass": false
+ },
+ "C_radial_kick": {
+  "largest_sky_effect_arcsec": 5.428538918302051,
+  "baseline": {
+   "A1": 1.0138513244320825e-12,
+   "A2": -2.903879669279908e-14,
+   "A3": 1.1686005035071123e-14,
+   "sigma": [
+    4.715775845406274e-13,
+    1.8363940358005192e-16,
+    1.0624556118841026e-13
+   ],
+   "A2_yarkovsky_max": 3.499134849636162e-14,
+   "radial_flag": false,
+   "transverse_flag": false,
+   "alert": false
+  },
+  "injected": {
+   "A1": 1.1003197077323995e-11,
+   "A2": -2.903851506483139e-14,
+   "A3": 1.357764233677793e-14,
+   "sigma": [
+    4.71614210390744e-13,
+    1.8364726534370192e-16,
+    1.0625158105712383e-13
+   ],
+   "A2_yarkovsky_max": 3.499134849636162e-14,
+   "radial_flag": true,
+   "transverse_flag": false,
+   "alert": true
+  },
+  "recovered_change_A1": 9.989345752891912e-12,
+  "detection_sigma": 23.330927768710733,
+  "pass": true,
+  "without_occultations": {
+   "largest_sky_effect_arcsec": 5.428538469370574,
+   "baseline": {
+    "A1": -5.488276598878091e-12,
+    "A2": -2.895870375494148e-14,
+    "A3": 3.3866821985488246e-13,
+    "sigma": [
+     2.1076559272757463e-12,
+     4.092770483409481e-16,
+     7.476069245429317e-13
+    ],
+    "A2_yarkovsky_max": 3.499134849636162e-14,
+    "radial_flag": false,
+    "transverse_flag": false,
+    "alert": false
+   },
+   "injected": {
+    "A1": 4.218951635962953e-12,
+    "A2": -2.8972089431208446e-14,
+    "A3": 2.819293116426172e-13,
+    "sigma": [
+     2.1103315320971988e-12,
+     4.0947397561095443e-16,
+     7.48311668452458e-13
+    ],
+    "A2_yarkovsky_max": 3.499134849636162e-14,
+    "radial_flag": false,
+    "transverse_flag": false,
+    "alert": false
+   },
+   "recovered_change_A1": 9.707228234841043e-12,
+   "detection_sigma": 1.9991890239967443,
+   "pass": false
+  }
+ }
+}

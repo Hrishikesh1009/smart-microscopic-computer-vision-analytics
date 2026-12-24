@@ -5,79 +5,79 @@
   "optical": 9519,
   "delay": 20,
   "doppler": 30,
-  "rejected": 69
+  "rejected": 56
  },
  "converged": true,
  "iterations": 6,
- "normalised_rms": 0.35273279437310434,
+ "normalised_rms": 0.3597492218931636,
  "optical_rms_arcsec": [
-  0.5061696017734253,
-  0.4663175827692378
+  0.5075654938151455,
+  0.46958367719514804
  ],
- "position_vs_jpl_m": 1310.0331987044901,
- "velocity_vs_jpl_mm_s": 0.5487889554755858,
- "position_sigma_m": 778.5140045802746,
- "A2": -2.9342423744117646e-14,
- "A2_sigma": 2.030775944426487e-16,
+ "position_vs_jpl_m": 1209.7653137972202,
+ "velocity_vs_jpl_mm_s": 0.5168212925283125,
+ "position_sigma_m": 774.1756042476762,
+ "A2": -2.934022387291163e-14,
+ "A2_sigma": 2.0233248834329265e-16,
  "A2_jpl": -2.901766637153165e-14,
- "radar_rms_delay_us": 0.5663879105035593,
- "radar_rms_doppler_hz": 0.06432137001025172,
+ "radar_rms_delay_us": 0.5547677073125056,
+ "radar_rms_doppler_hz": 0.06425095994938997,
  "optical_rms_arcsec_with_aberration": [
-  15.605746202029875,
-  6.489890031941639
+  15.602117859361305,
+  6.490200530512472
  ],
  "held_out_occultations": [
   {
    "time": "2021-03-07T05:55:57.56Z",
-   "residual_mas": 25.711371883178018,
-   "sky_plane_m": 2102.133063476203,
+   "residual_mas": 24.90215195686594,
+   "sky_plane_m": 2035.972146635218,
    "quoted_sigma_mas": 0.7
   },
   {
    "time": "2021-03-22T05:11:35.95Z",
-   "residual_mas": 27.43255733981125,
-   "sky_plane_m": 2464.2134569560235,
+   "residual_mas": 25.9773112122809,
+   "sky_plane_m": 2333.491512260759,
    "quoted_sigma_mas": 0.9
   },
   {
    "time": "2021-04-04T05:25:56.75Z",
-   "residual_mas": 26.437398668161872,
-   "sky_plane_m": 2701.7550674842023,
+   "residual_mas": 25.13328847564857,
+   "sky_plane_m": 2568.4822520978373,
    "quoted_sigma_mas": 0.5
   },
   {
    "time": "2021-04-10T10:04:21.73Z",
-   "residual_mas": 26.31452066932374,
-   "sky_plane_m": 2841.5637279266416,
+   "residual_mas": 25.07726059770646,
+   "sky_plane_m": 2707.9586495249305,
    "quoted_sigma_mas": 0.5
   },
   {
    "time": "2021-04-11T04:25:00.31Z",
-   "residual_mas": 26.00952985386202,
-   "sky_plane_m": 2826.199715982505,
+   "residual_mas": 24.784282307605135,
+   "sky_plane_m": 2693.0641099545824,
    "quoted_sigma_mas": 0.3
   },
   {
    "time": "2021-05-06T03:00:45.36Z",
-   "residual_mas": 23.42843560400526,
-   "sky_plane_m": 2863.2926656642185,
+   "residual_mas": 22.414688894772915,
+   "sky_plane_m": 2739.3981896155524,
    "quoted_sigma_mas": 0.4
   },
   {
    "time": "2022-04-09T08:41:13.94Z",
-   "residual_mas": 6.906604199123165,
-   "sky_plane_m": 2690.994699745087,
+   "residual_mas": 6.586071284497591,
+   "sky_plane_m": 2566.1066459623958,
    "quoted_sigma_mas": 0.3
   }
  ],
  "with_occultations_in_fit": {
-  "position_vs_jpl_m": 170.9054371407415,
-  "position_sigma_m": 118.28010822562577,
-  "A2": -2.9007602674302736e-14,
-  "A2_sigma": 1.514481911189061e-16,
+  "position_vs_jpl_m": 173.31952730445508,
+  "position_sigma_m": 118.2717190083833,
+  "A2": -2.900680689820019e-14,
+  "A2_sigma": 1.5137080983008792e-16,
   "occultation_residuals_mas": [
    10.51,
-   0.2,
+   0.19,
    0.17,
    0.41,
    0.2,
@@ -87,10 +87,10 @@
  },
  "without_debias": {
   "optical_rms_arcsec": [
-   0.5109608399766085,
-   0.4691536723124897
+   0.5120432342624636,
+   0.47268434834891393
   ],
-  "position_vs_jpl_m": 1337.0885635578593,
-  "A2": -2.9321827329673594e-14
+  "position_vs_jpl_m": 1226.4817065378807,
+  "A2": -2.933929494309125e-14
  }
 }

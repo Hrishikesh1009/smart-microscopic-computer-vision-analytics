@@ -5,6 +5,7 @@
 #include "nea/ephemeris.hpp"
 #include "nea/forces.hpp"
 #include "nea/ias15.hpp"
+#include "watchdog.hpp"
 
 namespace nea {
 
@@ -32,6 +33,8 @@ struct RunOptions {
     bool detect = true;                // Earth close approaches and impacts
     double ca_limit_au = 0.05;
     std::vector<Impulse> impulses;
+    bool watchdog = false;             // energy watchdog on the first asteroid
+    double watchdog_eps = 1e-14;       // eps_w of Brouwer's law
 };
 
 struct RunResult {
@@ -43,6 +46,9 @@ struct RunResult {
     Trajectory trajectory;
     long steps = 0, rejected = 0, evals = 0;
     double min_dt = 0.0;
+    std::vector<WatchdogEvent> watchdog_events;   // NUMERICAL_ANOMALY log
+    long watchdog_faults = 0;                     // violations that survived the retries
+    double watchdog_error = 0.0, watchdog_worst = 0.0;
 };
 
 class Propagator {

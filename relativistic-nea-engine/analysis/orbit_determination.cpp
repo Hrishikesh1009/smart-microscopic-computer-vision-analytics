@@ -190,8 +190,19 @@ std::vector<Predicted> predict_observations(const Propagator& prop, const EopTab
 
 OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epoch, const std::vector<double>& guess,
                          const NonGrav& ng0, const std::vector<Observation>& obs, const OdOptions& opt) {
-    const int np = opt.estimate_A2 ? 7 : 6;
+    // Parameter columns: 0-5 state, 6 A2, 7 A1, 8 A3.
+    constexpr int NC = 9;
+    std::vector<int> par = {0, 1, 2, 3, 4, 5};
+    if (opt.estimate_A2) par.push_back(6);
+    if (opt.estimate_A1) par.push_back(7);
+    if (opt.estimate_A3) par.push_back(8);
+    const int np = static_cast<int>(par.size());
     const long nobs = static_cast<long>(obs.size());
+    if (!opt.quarantine.empty() && static_cast<long>(opt.quarantine.size()) != nobs)
+        throw std::runtime_error("quarantine mask must have one entry per observation");
+    auto held = [&](long i) { return !opt.quarantine.empty() && opt.quarantine[i] != 0; };
+    const double recover = opt.recover_chi > 0 ? opt.recover_chi : opt.reject_chi;
+    const bool staged = opt.studentized || opt.recover_chi > 0;
     if (guess.size() != 6) throw std::runtime_error("guess must hold 6 numbers");
     if (nobs * 2 < np) throw std::runtime_error("not enough observations");
     double lo, hi;
@@ -200,16 +211,44 @@ OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epo
     OdResult res;
     res.state = guess;
     res.A2 = ng0.A2;
+    res.A1 = ng0.A1;
+    res.A3 = ng0.A3;
     res.used.assign(nobs, 1);
+    for (long i = 0; i < nobs; ++i)
+        if (held(i)) res.used[i] = 0;
+    res.chi.assign(nobs, 0.0);
+    res.leverage.assign(nobs, 0.0);
+    std::vector<double> prev_cov;  // np x np from the previous solve
     res.residual1.assign(nobs, 0.0);
     res.residual2.assign(nobs, 0.0);
     double last_rms = 1e300;
 
-    std::vector<double> H1(nobs * 7), H2(nobs * 7);
+    std::vector<double> H1(nobs * NC, 0.0), H2(nobs * NC, 0.0);
     for (int iter = 0; iter < opt.max_iterations; ++iter) {
         NonGrav ng = ng0;
         ng.A2 = res.A2;
+        ng.A1 = res.A1;
+        ng.A3 = res.A3;
         const Path path = integrate(prop, epoch, res.state, ng, lo, hi, true);
+
+        // A1 and A3 enter linearly and are not in the variational equations:
+        // difference two plain integrations.
+        constexpr double DA = 1e-12;  // au/day^2
+        Path up1, dn1, up3, dn3;
+        auto shifted = [&](double d1, double d3) {
+            NonGrav g = ng;
+            g.A1 += d1;
+            g.A3 += d3;
+            return integrate(prop, epoch, res.state, g, lo, hi, false);
+        };
+        if (opt.estimate_A1) {
+            up1 = shifted(DA, 0.0);
+            dn1 = shifted(-DA, 0.0);
+        }
+        if (opt.estimate_A3) {
+            up3 = shifted(0.0, DA);
+            dn3 = shifted(0.0, -DA);
+        }
 
 #pragma omp parallel for schedule(dynamic, 16)
         for (long i = 0; i < nobs; ++i) {
@@ -240,9 +279,16 @@ OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epo
                     a += grad1[c] * x[3 * (1 + col) + c] + grad1[3 + c] * v[3 * (1 + col) + c];
                     b += grad2[c] * x[3 * (1 + col) + c] + grad2[3 + c] * v[3 * (1 + col) + c];
                 }
-                H1[i * 7 + col] = a;
-                H2[i * 7 + col] = b;
+                H1[i * NC + col] = a;
+                H2[i * NC + col] = b;
             }
+            auto column = [&](const Path& up, const Path& dn, int col) {
+                const Predicted a = observe(prop, eop, up, o, {}), b = observe(prop, eop, dn, o, {});
+                H1[i * NC + col] = (optical ? wrap(a.value1 - b.value1) * cd : a.value1 - b.value1) / (2 * DA);
+                H2[i * NC + col] = optical ? (a.value2 - b.value2) / (2 * DA) : 0.0;
+            };
+            if (opt.estimate_A1) column(up1, dn1, 7);
+            if (opt.estimate_A3) column(up3, dn3, 8);
         }
 
         // Outlier rejection (with recovery) once the fit is roughly there.
@@ -255,20 +301,63 @@ OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epo
         // and never come back.
         const double arcsec = PI / 648000.0;
         const double floor = arcsec * (iter < 2 ? 1.0 : (iter == 2 ? 0.1 : (iter == 3 ? 0.02 : 0.0)));
+        const bool anneal = iter < 2;
+        long changes = 0;
         for (long i = 0; i < nobs; ++i) {
             const Observation& o = obs[i];
+            const bool optical = o.type == OPTICAL;
             const double w1 = res.residual1[i] / o.sigma1;
-            const double w2 = o.type == OPTICAL ? res.residual2[i] / o.sigma2 : 0.0;
-            double chi = std::sqrt(w1 * w1 + w2 * w2);
-            if (o.type == OPTICAL)
-                chi = std::hypot(res.residual1[i] / std::hypot(o.sigma1, floor),
-                                 res.residual2[i] / std::hypot(o.sigma2, floor));
-            // Radar astrometry is individually vetted before JPL publishes it, so
-            // it is never rejected automatically.
-            res.used[i] = o.type != OPTICAL || chi <= threshold;
-            if (!res.used[i]) { ++res.rejected; continue; }
+            const double w2 = optical ? res.residual2[i] / o.sigma2 : 0.0;
+            const double s1 = std::hypot(o.sigma1, optical ? floor : 0.0);
+            const double s2 = optical ? std::hypot(o.sigma2, floor) : 1.0;
+            const double e1 = res.residual1[i] / s1, e2 = optical ? res.residual2[i] / s2 : 0.0;
+            double chi = std::hypot(e1, e2);
+            // Hat matrix of this observation, scaled by its standard errors.
+            if (!prev_cov.empty()) {
+                double h11 = 0, h22 = 0, h12 = 0;
+                for (int a = 0; a < np; ++a) {
+                    double c1 = 0, c2 = 0;
+                    for (int b = 0; b < np; ++b) {
+                        c1 += prev_cov[a * np + b] * H1[i * NC + par[b]];
+                        c2 += prev_cov[a * np + b] * H2[i * NC + par[b]];
+                    }
+                    h11 += H1[i * NC + par[a]] * c1;
+                    h22 += H2[i * NC + par[a]] * c2;
+                    h12 += H1[i * NC + par[a]] * c2;
+                }
+                h11 /= s1 * s1;
+                h22 = optical ? h22 / (s2 * s2) : 0.0;
+                h12 = optical ? h12 / (s1 * s2) : 0.0;
+                res.leverage[i] = optical ? 0.5 * (h11 + h22) : h11;
+                if (opt.studentized && !anneal) {
+                    const double sign = res.used[i] ? -1.0 : 1.0;
+                    // Leverage is capped at 0.95: a datum that alone fixes a
+                    // parameter has no testable residual.
+                    const double v11 = std::max(1.0 + sign * h11, 0.05);
+                    const double v22 = std::max(1.0 + sign * h22, 0.05);
+                    double v12 = sign * h12;
+                    const double bound = 0.95 * std::sqrt(v11 * v22);
+                    v12 = std::max(-bound, std::min(bound, v12));
+                    chi = optical ? std::sqrt(std::max(0.0, (v22 * e1 * e1 - 2 * v12 * e1 * e2 + v11 * e2 * e2) /
+                                                                 (v11 * v22 - v12 * v12)))
+                                  : std::fabs(e1) / std::sqrt(v11);
+                }
+            }
+            res.chi[i] = chi;
+            if (held(i)) continue;
+            const bool testable = optical || (opt.reject_radar && !anneal);
+            // Without rejection, radar stays in: JPL vets it before publication.
+            const bool was = res.used[i] != 0;
+            bool now = true;
+            if (testable) {
+                const double limit = anneal ? threshold : (was ? threshold : std::min(recover, threshold));
+                now = chi <= limit;
+            }
+            if (was != now) ++changes;
+            res.used[i] = now;
+            if (!now) { ++res.rejected; continue; }
             chi2 += w1 * w1 + w2 * w2;
-            ndata += o.type == OPTICAL ? 2 : 1;
+            ndata += optical ? 2 : 1;
         }
         if (ndata < np) throw std::runtime_error("all observations rejected; check the initial guess");
         res.rms = std::sqrt(chi2 / ndata);
@@ -279,13 +368,13 @@ OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epo
             if (!res.used[i]) continue;
             const Observation& o = obs[i];
             for (int row = 0; row < (o.type == OPTICAL ? 2 : 1); ++row) {
-                const double* H = (row ? H2.data() : H1.data()) + i * 7;
+                const double* H = (row ? H2.data() : H1.data()) + i * NC;
                 const double sig = row ? o.sigma2 : o.sigma1;
                 const double r = row ? res.residual2[i] : res.residual1[i];
                 const double w = 1.0 / (sig * sig);
                 for (int a = 0; a < np; ++a) {
-                    g[a] += H[a] * w * r;
-                    for (int b = 0; b < np; ++b) N[a * np + b] += H[a] * w * H[b];
+                    g[a] += H[par[a]] * w * r;
+                    for (int b = 0; b < np; ++b) N[a * np + b] += H[par[a]] * w * H[par[b]];
                 }
             }
         }
@@ -296,22 +385,31 @@ OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epo
         }
         std::vector<double> dx, cov;
         if (!solve_spd(N, g, np, dx, cov)) throw std::runtime_error("normal matrix is singular (arc too short?)");
+        prev_cov = cov;
         res.covariance.assign(49, 0.0);
+        res.full_covariance.assign(NC * NC, 0.0);
         for (int a = 0; a < np; ++a)
-            for (int b = 0; b < np; ++b) res.covariance[a * 7 + b] = cov[a * np + b];
+            for (int b = 0; b < np; ++b) {
+                res.full_covariance[par[a] * NC + par[b]] = cov[a * np + b];
+                if (par[a] < 7 && par[b] < 7) res.covariance[par[a] * 7 + par[b]] = cov[a * np + b];
+            }
 
         // Converged when the pending correction is small against the formal
         // uncertainty (dx' N dx = g . dx) and the residuals have stopped moving.
         double step2 = 0.0;
         for (int a = 0; a < np; ++a) step2 += g[a] * dx[a];
         if (std::fabs(last_rms - res.rms) < opt.convergence * std::max(1.0, res.rms) && std::sqrt(std::fabs(step2)) < 0.05 &&
-            iter >= 5) {
+            iter >= 5 && (!staged || changes == 0)) {
             res.converged = true;
             break;
         }
         last_rms = res.rms;
-        for (int k = 0; k < 6; ++k) res.state[k] += dx[k];
-        if (opt.estimate_A2) res.A2 += dx[6];
+        for (int a = 0; a < np; ++a) {
+            if (par[a] < 6) res.state[par[a]] += dx[a];
+            else if (par[a] == 6) res.A2 += dx[a];
+            else if (par[a] == 7) res.A1 += dx[a];
+            else res.A3 += dx[a];
+        }
     }
     return res;
 }

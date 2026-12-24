@@ -4,8 +4,8 @@
     python viz/mission_control_cesium/build_data.py              # everything
     python viz/mission_control_cesium/build_data.py --residuals  # new MPC data only
 
-Writes viz/mission_control_cesium/data/{flyby.czml, keyholes.json,
-occultations.json, residuals.json}. Run run_keyholes.py and
+Writes viz/mission_control_cesium/data/{flyby.czml, solar_system.json,
+keyholes.json, occultations.json, residuals.json}. Run run_keyholes.py and
 occultation_solver.py first.
 """
 from __future__ import annotations
@@ -69,6 +69,41 @@ def czml_flyby() -> list[dict]:
              "description": json.dumps(closest)},
             body("apophis", "Apophis", [231, 102, 36, 255], track["t"], track["r"], 10),
             body("moon", "Moon", [156, 156, 156, 255], moon_t, moon, 7)]
+
+
+def solar_system() -> dict:
+    """Heliocentric ecliptic positions (au) of the inner planets, Apophis and
+    Bennu from 2026 to 2032, plus one full orbit of each body for the outline."""
+    eph = engine.ephemeris()
+    eps = np.radians(84381.448 / 3600.0)
+    to_ecliptic = np.array([[1, 0, 0], [0, np.cos(eps), np.sin(eps)], [0, -np.sin(eps), np.cos(eps)]])
+    t0, t1 = engine.tdb_days("2026-01-01"), engine.tdb_days("2032-01-01")
+    times = np.arange(t0, t1, 4.0)
+
+    def helio(states, when):
+        sun = np.array([np.asarray(eph.state(10, t)[0]) for t in when])
+        return (states - sun) @ to_ecliptic.T
+
+    def rounded(xyz):
+        return [[round(float(c), 5) for c in row] for row in xyz]
+
+    bodies = []
+    for name, ident, period in (("Mercury", 199, 87.97), ("Venus", 299, 224.70),
+                                ("Earth", 399, 365.26), ("Mars", 4, 686.98)):
+        orbit_t = t0 + np.linspace(0.0, period, 181)
+        track = lambda when: helio(np.array([np.asarray(eph.state(ident, t)[0]) for t in when]), when)
+        bodies.append({"name": name, "kind": "planet", "orbit": rounded(track(orbit_t)), "track": rounded(track(times))})
+
+    prop = engine.propagator()
+    for name, desig in (("Apophis", "99942"), ("Bennu", "101955")):
+        jpl = engine.jpl_solution(desig, "2026-01-01")
+        run = prop.run(jpl.epoch, jpl.state, [jpl.nongrav], float(times[-1]), outputs=list(times), detect=False)
+        states = run["states"][:, 0, :3]
+        track = helio(states, times)
+        first_orbit = rounded(track[times <= t0 + (443 if name == "Apophis" else 440)])
+        bodies.append({"name": name, "kind": "asteroid", "orbit": first_orbit, "track": rounded(track)})
+    return {"generated": stamp(), "frame": "heliocentric ecliptic J2000, au",
+            "dates": [engine.utc_iso(t, 0)[:10] for t in times], "bodies": bodies}
 
 
 def keyholes() -> dict:
@@ -146,6 +181,7 @@ def main() -> None:
     args = ap.parse_args()
     if not args.residuals:
         write("flyby.czml", czml_flyby())
+        write("solar_system.json", solar_system())
         write("keyholes.json", keyholes())
         write("occultations.json", occultations())
     write("residuals.json", residuals())

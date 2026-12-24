@@ -197,6 +197,23 @@ NEA_HD inline Vec3 asteroid_accel(const Vec3& r, const Vec3& v, const BodyState*
     return acc;
 }
 
+// The velocity-dependent and weak terms that gravity_gradient() leaves out: the
+// Sun's 1PN acceleration, oblateness and the non-gravitational force. The
+// variational equations difference this along each displacement. Without it the
+// partials are wrong by parts in 10^4 over a decade, enough to fake information
+// about a nearly degenerate parameter.
+NEA_HD inline Vec3 minor_accel(const Vec3& r, const Vec3& v, const BodyState* b, int n, double t,
+                               const ForceConfig& cfg, const NonGrav& ng) {
+    Vec3 acc = harmonics_accel(r, b, n, t, cfg);
+    acc += nongrav_accel(ng, r - b[IDX_SUN].r, v - b[IDX_SUN].v, t);
+    if (cfg.relativity) {
+        const BodyState* sun = b + IDX_SUN;
+        acc += eih_accel(r, v, sun, 1, -1, true, potential_at(r, sun, 1, -1), 1);
+        acc += eih_accel(r, v, sun, 1, -1, false, 0.0, 1) * -1.0;
+    }
+    return acc;
+}
+
 // Newtonian gravity gradient da/dr applied to a displacement (variational eqs).
 NEA_HD inline Vec3 gravity_gradient(const Vec3& r, const Vec3& dr, const BodyState* b, int n) {
     Vec3 out;

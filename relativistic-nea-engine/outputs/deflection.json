@@ -1,74 +1,74 @@
 {
  "scenario": "virtual impactor in the middle of the 2036 keyhole",
  "keyhole": {
-  "width_m": 618.7485289192409,
-  "sigmas_from_real_orbit": 1956.0511766303225
+  "width_m": 618.748102504469,
+  "sigmas_from_real_orbit": 1957.0929547493124
  },
  "asteroid_mass_kg": 49390863062.67729,
  "sensitivity": [
   {
    "date": "2027-01-01",
-   "zeta_shift_km_per_mm_s": 227.65145955383923,
-   "dv_to_leave_keyhole_um_s": 1.3589821258600536,
-   "dv_for_10_widths_um_s": 27.179642517201074
+   "zeta_shift_km_per_mm_s": 227.6514583032913,
+   "dv_to_leave_keyhole_um_s": 1.3589811967734788,
+   "dv_for_10_widths_um_s": 27.179623935469575
   },
   {
    "date": "2027-07-01",
-   "zeta_shift_km_per_mm_s": 136.37137473637267,
-   "dv_to_leave_keyhole_um_s": 2.268615866472635,
-   "dv_for_10_widths_um_s": 45.3723173294527
+   "zeta_shift_km_per_mm_s": 136.37137867132697,
+   "dv_to_leave_keyhole_um_s": 2.268614237580356,
+   "dv_for_10_widths_um_s": 45.37228475160713
   },
   {
    "date": "2028-01-01",
-   "zeta_shift_km_per_mm_s": 100.87876066897297,
-   "dv_to_leave_keyhole_um_s": 3.066792875011736,
-   "dv_for_10_widths_um_s": 61.335857500234724
+   "zeta_shift_km_per_mm_s": 100.87876233126008,
+   "dv_to_leave_keyhole_um_s": 3.0667907109757073,
+   "dv_for_10_widths_um_s": 61.33581421951415
   },
   {
    "date": "2028-07-01",
-   "zeta_shift_km_per_mm_s": 81.90101610173588,
-   "dv_to_leave_keyhole_um_s": 3.777416681562554,
-   "dv_for_10_widths_um_s": 75.54833363125108
+   "zeta_shift_km_per_mm_s": 81.90101294716442,
+   "dv_to_leave_keyhole_um_s": 3.777414223824269,
+   "dv_for_10_widths_um_s": 75.54828447648539
   },
   {
    "date": "2028-10-01",
-   "zeta_shift_km_per_mm_s": 63.77684944283101,
-   "dv_to_leave_keyhole_um_s": 4.850886601680454,
-   "dv_for_10_widths_um_s": 97.01773203360908
+   "zeta_shift_km_per_mm_s": 63.77684326365852,
+   "dv_to_leave_keyhole_um_s": 4.850883728648307,
+   "dv_for_10_widths_um_s": 97.01767457296613
   },
   {
    "date": "2029-01-01",
-   "zeta_shift_km_per_mm_s": 7.437422429546132,
-   "dv_to_leave_keyhole_um_s": 41.59697360077207,
-   "dv_for_10_widths_um_s": 831.9394720154413
+   "zeta_shift_km_per_mm_s": 7.437420416128589,
+   "dv_to_leave_keyhole_um_s": 41.5969561948299,
+   "dv_for_10_widths_um_s": 831.9391238965981
   },
   {
    "date": "2029-02-01",
-   "zeta_shift_km_per_mm_s": 0.04675909887009766,
-   "dv_to_leave_keyhole_um_s": 6616.343598047067,
-   "dv_for_10_widths_um_s": 132326.87196094132
+   "zeta_shift_km_per_mm_s": 0.046761896497628186,
+   "dv_to_leave_keyhole_um_s": 6615.943202130954,
+   "dv_for_10_widths_um_s": 132318.86404261907
   },
   {
    "date": "2029-03-01",
-   "zeta_shift_km_per_mm_s": -2.137905789502838,
-   "dv_to_leave_keyhole_um_s": 144.70902599106776,
-   "dv_for_10_widths_um_s": 2894.180519821355
+   "zeta_shift_km_per_mm_s": -2.137910179197206,
+   "dv_to_leave_keyhole_um_s": 144.70862913820153,
+   "dv_for_10_widths_um_s": 2894.1725827640307
   }
  ],
  "nonlinear_check": {
   "date": "2028-01-01",
   "dv_mm_s": 0.1,
-  "zeta_shift_km": 10.087875812547281,
-  "linear_prediction_km": 10.087876066897298,
+  "zeta_shift_km": 10.087876580742886,
+  "linear_prediction_km": 10.087876233126009,
   "before_2036": {
    "impact": true,
-   "min_distance_km": 2092.8554069027723,
-   "utc": "2036-04-13T08:52:56Z"
+   "min_distance_km": 2093.9035026993824,
+   "utc": "2036-04-13T08:52:51Z"
   },
   "after_2036": {
    "impact": false,
-   "min_distance_km": 379754.44818310393,
-   "utc": "2036-04-13T04:21:38Z"
+   "min_distance_km": 379852.05065133225,
+   "utc": "2036-04-13T04:21:33Z"
   }
  },
  "gravity_tractor": [
@@ -79,10 +79,10 @@
    "standoff_m": 340.0,
    "acceleration_m_s2": 5.773615916955017e-13,
    "total_dv_mm_s": 0.0015183455138408303,
-   "zeta_shift_km": 0.2204854778101435,
+   "zeta_shift_km": 0.22048599625122733,
    "after_2036": {
     "impact": true,
-    "min_distance_km": 4516.601984034895,
+    "min_distance_km": 4568.3937435868365,
     "utc": "2036-04-13T08:50:02Z"
    }
   },
@@ -93,11 +93,11 @@
    "standoff_m": 340.0,
    "acceleration_m_s2": 5.773615916955017e-13,
    "total_dv_mm_s": 0.00911007308304498,
-   "zeta_shift_km": 1.4026544280641247,
+   "zeta_shift_km": 1.4026577114709653,
    "after_2036": {
     "impact": false,
-    "min_distance_km": 44072.40853750463,
-    "utc": "2036-04-13T08:45:46Z"
+    "min_distance_km": 44167.1339910213,
+    "utc": "2036-04-13T08:45:44Z"
    }
   }
  ],
@@ -108,69 +108,69 @@
    {
     "beta": 1.0,
     "leave_keyhole": {
-     "required_shift_km": 0.30937426445962046,
+     "required_shift_km": 0.3093740512522345,
      "c3_max_km2_s2": 30.0,
      "feasible_cells": 2162,
      "first_launch": "2026-12-31",
      "latest_launch": "2028-07-23",
      "latest_launch_tof_days": 65.0,
-     "latest_c3": 26.375893900684506,
-     "latest_shift_km": -1.2592311838287242,
+     "latest_c3": 26.375893926383878,
+     "latest_shift_km": -1.2592310631832808,
      "minimum_energy": {
       "launch": "2027-04-30",
       "tof_days": 390.0,
-      "c3": 1.0250414098194678,
-      "v_arrival_km_s": 5.810903064778447,
-      "zeta_shift_km": 1.7743240133822262
+      "c3": 1.0250414095262435,
+      "v_arrival_km_s": 5.810903064455977,
+      "zeta_shift_km": 1.7743239681322658
      }
     },
     "clear_by_10_widths": {
-     "required_shift_km": 6.187485289192409,
+     "required_shift_km": 6.18748102504469,
      "c3_max_km2_s2": 30.0,
      "feasible_cells": 0,
      "minimum_energy": {
       "launch": "2027-04-30",
       "tof_days": 390.0,
-      "c3": 1.0250414098194678,
-      "v_arrival_km_s": 5.810903064778447,
-      "zeta_shift_km": 1.7743240133822262
+      "c3": 1.0250414095262435,
+      "v_arrival_km_s": 5.810903064455977,
+      "zeta_shift_km": 1.7743239681322658
      }
     }
    },
    {
     "beta": 3.6,
     "leave_keyhole": {
-     "required_shift_km": 0.30937426445962046,
+     "required_shift_km": 0.3093740512522345,
      "c3_max_km2_s2": 30.0,
      "feasible_cells": 2837,
      "first_launch": "2026-12-31",
      "latest_launch": "2028-12-30",
      "latest_launch_tof_days": 60.0,
-     "latest_c3": 29.028535108044508,
-     "latest_shift_km": -0.45162952276268314,
+     "latest_c3": 29.02853512137306,
+     "latest_shift_km": -0.45163045015540965,
      "minimum_energy": {
       "launch": "2027-04-30",
       "tof_days": 390.0,
-      "c3": 1.0250414098194678,
-      "v_arrival_km_s": 5.810903064778447,
-      "zeta_shift_km": 6.387566448176014
+      "c3": 1.0250414095262435,
+      "v_arrival_km_s": 5.810903064455977,
+      "zeta_shift_km": 6.387566285276157
      }
     },
     "clear_by_10_widths": {
-     "required_shift_km": 6.187485289192409,
+     "required_shift_km": 6.18748102504469,
      "c3_max_km2_s2": 30.0,
      "feasible_cells": 888,
      "first_launch": "2026-12-31",
      "latest_launch": "2028-07-18",
      "latest_launch_tof_days": 65.0,
-     "latest_c3": 23.73470744594362,
-     "latest_shift_km": -7.780974927408779,
+     "latest_c3": 23.734707458380587,
+     "latest_shift_km": -7.780974219280476,
      "minimum_energy": {
       "launch": "2027-04-30",
       "tof_days": 390.0,
-      "c3": 1.0250414098194678,
-      "v_arrival_km_s": 5.810903064778447,
-      "zeta_shift_km": 6.387566448176014
+      "c3": 1.0250414095262435,
+      "v_arrival_km_s": 5.810903064455977,
+      "zeta_shift_km": 6.387566285276157
      }
     }
    }

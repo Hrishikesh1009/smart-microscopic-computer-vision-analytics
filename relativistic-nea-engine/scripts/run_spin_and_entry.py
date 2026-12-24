@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blueprint section 8.1: tidal spin change in 2029, its feedback into the
+"""Blueprint section 6: tidal spin change in 2029, its feedback into the
 Yarkovsky solver, and atmospheric entry (Chelyabinsk validation).
 """
 from __future__ import annotations

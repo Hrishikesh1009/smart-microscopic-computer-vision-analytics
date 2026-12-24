@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Alert bot (blueprint section 8.3): Telegram, Discord and email.
+"""Alert bot (blueprint section 12.3): Telegram, Discord and email.
 
 Sources
   * JPL Sentry: cumulative impact probability at or above a threshold.

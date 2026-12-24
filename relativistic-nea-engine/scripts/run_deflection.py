@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blueprint section 8.2: deflection before the 2029 flyby and intercept design.
+"""Blueprint section 12.1: deflection before the 2029 flyby and intercept design.
 
 Scenario: a VIRTUAL Apophis that sits in the middle of the 2036 keyhole (the real
 orbit is nowhere near it). The script measures

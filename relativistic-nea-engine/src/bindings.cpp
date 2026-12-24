@@ -64,6 +64,21 @@ py::dict run_to_dict(RunResult&& r, size_t nout, int npart, bool variational) {
     d["evals"] = r.evals;
     d["min_dt"] = r.min_dt;
     d["trajectory"] = std::make_shared<Trajectory>(std::move(r.trajectory));
+    py::list anomalies;
+    for (const auto& e : r.watchdog_events) {
+        py::dict a;
+        a["type"] = "NUMERICAL_ANOMALY";
+        a["t"] = e.t;
+        a["dt"] = e.dt;
+        a["error"] = e.error;
+        a["limit"] = e.limit;
+        a["rolled_back"] = e.rolled_back;
+        anomalies.append(a);
+    }
+    d["watchdog_events"] = anomalies;
+    d["watchdog_faults"] = r.watchdog_faults;
+    d["watchdog_error"] = r.watchdog_error;
+    d["watchdog_worst"] = r.watchdog_worst;
     return d;
 }
 
@@ -239,7 +254,7 @@ PYBIND11_MODULE(NEA_MODULE_NAME, m) {
             "run",
             [](const Propagator& p, double t0, const Arr& state, const std::vector<NonGrav>& ng, double t1,
                const std::vector<double>& outputs, bool keep, bool variational, const std::vector<Impulse>& kicks,
-               double ca_limit, bool detect, bool nbody) {
+               double ca_limit, bool detect, bool nbody, bool watchdog, double watchdog_eps) {
                 RunOptions o;
                 o.outputs = outputs;
                 o.keep_trajectory = keep;
@@ -247,6 +262,8 @@ PYBIND11_MODULE(NEA_MODULE_NAME, m) {
                 o.impulses = kicks;
                 o.ca_limit_au = ca_limit;
                 o.detect = detect;
+                o.watchdog = watchdog;
+                o.watchdog_eps = watchdog_eps;
                 const std::vector<double> s = state_rows(state);
                 const int npart = static_cast<int>(s.size() / 6);
                 RunResult r;
@@ -259,7 +276,8 @@ PYBIND11_MODULE(NEA_MODULE_NAME, m) {
             py::arg("t0"), py::arg("state"), py::arg("nongrav"), py::arg("t1"),
             py::arg("outputs") = std::vector<double>(), py::arg("keep_trajectory") = false,
             py::arg("variational") = false, py::arg("impulses") = std::vector<Impulse>(),
-            py::arg("ca_limit_au") = 0.05, py::arg("detect") = true, py::arg("nbody") = false)
+            py::arg("ca_limit_au") = 0.05, py::arg("detect") = true, py::arg("nbody") = false,
+            py::arg("watchdog") = false, py::arg("watchdog_eps") = 1e-14)
         .def("acceleration", [](const Propagator& p, double t, const Arr& r, const Arr& v, const NonGrav& ng) {
             return arr(p.acceleration(t, vec(r), vec(v), ng));
         });
@@ -511,6 +529,12 @@ PYBIND11_MODULE(NEA_MODULE_NAME, m) {
         .def_readwrite("max_iterations", &OdOptions::max_iterations)
         .def_readwrite("reject_chi", &OdOptions::reject_chi)
         .def_readwrite("prior_sigma_A2", &OdOptions::prior_sigma_A2)
+        .def_readwrite("estimate_A1", &OdOptions::estimate_A1)
+        .def_readwrite("estimate_A3", &OdOptions::estimate_A3)
+        .def_readwrite("recover_chi", &OdOptions::recover_chi)
+        .def_readwrite("studentized", &OdOptions::studentized)
+        .def_readwrite("reject_radar", &OdOptions::reject_radar)
+        .def_readwrite("quarantine", &OdOptions::quarantine)
         .def_readwrite("convergence", &OdOptions::convergence);
 
     m.def("determine_orbit", [](const Propagator& p, const EopTable& eop, double epoch, const Arr& guess,
@@ -525,7 +549,12 @@ PYBIND11_MODULE(NEA_MODULE_NAME, m) {
         py::dict d;
         d["state"] = make(r.state, {6});
         d["A2"] = r.A2;
+        d["A1"] = r.A1;
+        d["A3"] = r.A3;
         d["covariance"] = make(r.covariance, {7, 7});
+        d["full_covariance"] = make(r.full_covariance, {9, 9});
+        d["chi"] = make(r.chi, {n});
+        d["leverage"] = make(r.leverage, {n});
         d["residual1"] = make(r.residual1, {n});
         d["residual2"] = make(r.residual2, {n});
         py::array_t<bool> used(n);

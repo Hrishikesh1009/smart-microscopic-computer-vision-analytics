@@ -1,0 +1,552 @@
+{
+ "target": "99942",
+ "stage1_downweighted": 0,
+ "stage2": {
+  "observations": 9576,
+  "used": 9520,
+  "converged": true,
+  "normalised_rms": 0.36202405933815474,
+  "optical_rms_arcsec": [
+   0.5075462810894936,
+   0.4712809226993045
+  ],
+  "position_vs_jpl_m": 224.71079816992835,
+  "position_sigma_m": 118.27172185291805,
+  "A2": -2.897073825126104e-14,
+  "A2_sigma": 1.5137082528189802e-16,
+  "tiers": {
+   "ESCALATED_PHYSICAL": 12,
+   "NOMINAL": 9405,
+   "QUARANTINED_SENSOR_FAULT": 158,
+   "REJECTED_CHI2": 1
+  }
+ },
+ "stage3": {
+  "after_refit": {
+   "observations": 9576,
+   "used": 9409,
+   "converged": true,
+   "normalised_rms": 0.3431266128549464,
+   "optical_rms_arcsec": [
+    0.48839968794382943,
+    0.423900085525189
+   ],
+   "position_vs_jpl_m": 220.3315450483967,
+   "position_sigma_m": 118.28906752236992,
+   "A2": -2.897441463913695e-14,
+   "A2_sigma": 1.5137887286616745e-16,
+   "tiers": {
+    "ESCALATED_PHYSICAL": 12,
+    "NOMINAL": 9405,
+    "QUARANTINED_SENSOR_FAULT": 158,
+    "REJECTED_CHI2": 1
+   }
+  },
+  "station_nights_quarantined": 21,
+  "clock_offsets": [
+   {
+    "station": "649",
+    "night": "2004-12-28",
+    "points": 5,
+    "significance": 4.475483345689289,
+    "mean_residual_arcsec": [
+     -2.1035762542488357,
+     -0.7631872227350178
+    ],
+    "peers": 27,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 21.529334270758763,
+    "clock_error_sigma_s": 4.886278631022912
+   },
+   {
+    "station": "B04",
+    "night": "2013-01-22",
+    "points": 5,
+    "significance": 4.991383785828002,
+    "mean_residual_arcsec": [
+     2.168113557428307,
+     -1.23602654763247
+    ],
+    "peers": 19,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 40.80568016754802,
+    "clock_error_sigma_s": 8.17832819635827
+   },
+   {
+    "station": "B04",
+    "night": "2013-02-14",
+    "points": 5,
+    "significance": 6.810157847431477,
+    "mean_residual_arcsec": [
+     1.7173291632009424,
+     -2.940296417362149
+    ],
+    "peers": 17,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 116.0489652729136,
+    "clock_error_sigma_s": 17.044700236889465
+   },
+   {
+    "station": "703",
+    "night": "2021-02-07",
+    "points": 4,
+    "significance": 4.5707663709097215,
+    "mean_residual_arcsec": [
+     0.31237437035203425,
+     -0.005393815467225048
+    ],
+    "peers": 18,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 10.51206338748498,
+    "clock_error_sigma_s": 2.307829628646006
+   },
+   {
+    "station": "C57",
+    "night": "2021-02-19",
+    "points": 30,
+    "significance": 4.455168163712724,
+    "mean_residual_arcsec": [
+     -1.5267165958290776,
+     0.5262992213985789
+    ],
+    "peers": 44,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -34.506995031291375,
+    "clock_error_sigma_s": 7.751752775032258
+   },
+   {
+    "station": "726",
+    "night": "2021-03-06",
+    "points": 6,
+    "significance": 5.880044539152416,
+    "mean_residual_arcsec": [
+     -2.2649799546764027,
+     1.8744590554392264
+    ],
+    "peers": 97,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -49.633425226649706,
+    "clock_error_sigma_s": 8.487368514787157
+   },
+   {
+    "station": "726",
+    "night": "2021-03-07",
+    "points": 3,
+    "significance": 5.119276772755654,
+    "mean_residual_arcsec": [
+     -2.3366059105269295,
+     1.8099551682060537
+    ],
+    "peers": 93,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -50.478425720911545,
+    "clock_error_sigma_s": 9.877309495250929
+   },
+   {
+    "station": "K73",
+    "night": "2021-03-15",
+    "points": 4,
+    "significance": 4.375697543210361,
+    "mean_residual_arcsec": [
+     -0.2914172646006823,
+     0.1751934855898542
+    ],
+    "peers": 44,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -6.726995640945613,
+    "clock_error_sigma_s": 1.547444763426508
+   },
+   {
+    "station": "Z80",
+    "night": "2021-03-19",
+    "points": 3,
+    "significance": 4.446030723898503,
+    "mean_residual_arcsec": [
+     0.18331917799399358,
+     -0.2808749112166555
+    ],
+    "peers": 38,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 7.593542455220872,
+    "clock_error_sigma_s": 1.755086909552725
+   },
+   {
+    "station": "Z80",
+    "night": "2021-04-05",
+    "points": 2,
+    "significance": 4.448501161692205,
+    "mean_residual_arcsec": [
+     -0.17416076502898045,
+     0.7002409478428276
+    ],
+    "peers": 21,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -31.08751539835895,
+    "clock_error_sigma_s": 7.185710301598405
+   }
+  ],
+  "escalated_events": [
+   {
+    "station": "703",
+    "night": "2021-02-19",
+    "points": 3,
+    "significance": 5.564345671628065,
+    "mean_residual_arcsec": [
+     -0.2382915738558214,
+     0.4385500144148712
+    ],
+    "peers": 49,
+    "tier": "ESCALATED_PHYSICAL",
+    "stations_agreeing": [
+     "C57"
+    ]
+   },
+   {
+    "station": "U76",
+    "night": "2021-03-07",
+    "points": 3,
+    "significance": 4.245408636721877,
+    "mean_residual_arcsec": [
+     -0.30025928523933954,
+     0.2743171188225669
+    ],
+    "peers": 94,
+    "tier": "ESCALATED_PHYSICAL",
+    "stations_agreeing": [
+     "726"
+    ]
+   }
+  ],
+  "quarantined_events": [
+   {
+    "station": "649",
+    "night": "2004-12-28",
+    "points": 5,
+    "significance": 4.475483345689289,
+    "mean_residual_arcsec": [
+     -2.1035762542488357,
+     -0.7631872227350178
+    ],
+    "peers": 27,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 21.529334270758763,
+    "clock_error_sigma_s": 4.886278631022912
+   },
+   {
+    "station": "B04",
+    "night": "2013-01-22",
+    "points": 5,
+    "significance": 4.991383785828002,
+    "mean_residual_arcsec": [
+     2.168113557428307,
+     -1.23602654763247
+    ],
+    "peers": 19,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 40.80568016754802,
+    "clock_error_sigma_s": 8.17832819635827
+   },
+   {
+    "station": "B04",
+    "night": "2013-02-14",
+    "points": 5,
+    "significance": 6.810157847431477,
+    "mean_residual_arcsec": [
+     1.7173291632009424,
+     -2.940296417362149
+    ],
+    "peers": 17,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 116.0489652729136,
+    "clock_error_sigma_s": 17.044700236889465
+   },
+   {
+    "station": "W34",
+    "night": "2020-02-22",
+    "points": 3,
+    "significance": 7.389263630369181,
+    "mean_residual_arcsec": [
+     -0.44566934720364676,
+     0.4290288909593801
+    ],
+    "peers": 2,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "T05",
+    "night": "2020-12-11",
+    "points": 4,
+    "significance": 5.429902892184569,
+    "mean_residual_arcsec": [
+     0.014409921246681,
+     -0.7803518762496523
+    ],
+    "peers": 3,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "Q21",
+    "night": "2021-02-04",
+    "points": 4,
+    "significance": 7.300426492683119,
+    "mean_residual_arcsec": [
+     0.7861982092693698,
+     1.439111856892273
+    ],
+    "peers": 17,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "703",
+    "night": "2021-02-07",
+    "points": 4,
+    "significance": 4.5707663709097215,
+    "mean_residual_arcsec": [
+     0.31237437035203425,
+     -0.005393815467225048
+    ],
+    "peers": 18,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 10.51206338748498,
+    "clock_error_sigma_s": 2.307829628646006
+   },
+   {
+    "station": "G96",
+    "night": "2021-02-11",
+    "points": 4,
+    "significance": 4.877760553523105,
+    "mean_residual_arcsec": [
+     0.04832769526996919,
+     -0.25458184074012497
+    ],
+    "peers": 18,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "C57",
+    "night": "2021-02-19",
+    "points": 30,
+    "significance": 4.455168163712724,
+    "mean_residual_arcsec": [
+     -1.5267165958290776,
+     0.5262992213985789
+    ],
+    "peers": 44,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -34.506995031291375,
+    "clock_error_sigma_s": 7.751752775032258
+   },
+   {
+    "station": "L28",
+    "night": "2021-02-19",
+    "points": 27,
+    "significance": 4.8330696409318525,
+    "mean_residual_arcsec": [
+     -1.0519855525288737,
+     -3.468791952387772
+    ],
+    "peers": 46,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "K73",
+    "night": "2021-03-03",
+    "points": 7,
+    "significance": 5.985730071215818,
+    "mean_residual_arcsec": [
+     -0.6428358076225121,
+     -0.15292979188989603
+    ],
+    "peers": 84,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "726",
+    "night": "2021-03-06",
+    "points": 6,
+    "significance": 5.880044539152416,
+    "mean_residual_arcsec": [
+     -2.2649799546764027,
+     1.8744590554392264
+    ],
+    "peers": 97,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -49.633425226649706,
+    "clock_error_sigma_s": 8.487368514787157
+   },
+   {
+    "station": "L54",
+    "night": "2021-03-06",
+    "points": 3,
+    "significance": 4.6070727867417105,
+    "mean_residual_arcsec": [
+     2.1522250729866874,
+     1.5629993994409572
+    ],
+    "peers": 92,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "726",
+    "night": "2021-03-07",
+    "points": 3,
+    "significance": 5.119276772755654,
+    "mean_residual_arcsec": [
+     -2.3366059105269295,
+     1.8099551682060537
+    ],
+    "peers": 93,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -50.478425720911545,
+    "clock_error_sigma_s": 9.877309495250929
+   },
+   {
+    "station": "Z80",
+    "night": "2021-03-11",
+    "points": 4,
+    "significance": 4.814641777551958,
+    "mean_residual_arcsec": [
+     0.09853051670508907,
+     -0.2593094578156411
+    ],
+    "peers": 60,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "K73",
+    "night": "2021-03-15",
+    "points": 4,
+    "significance": 4.375697543210361,
+    "mean_residual_arcsec": [
+     -0.2914172646006823,
+     0.1751934855898542
+    ],
+    "peers": 44,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -6.726995640945613,
+    "clock_error_sigma_s": 1.547444763426508
+   },
+   {
+    "station": "Z80",
+    "night": "2021-03-19",
+    "points": 3,
+    "significance": 4.446030723898503,
+    "mean_residual_arcsec": [
+     0.18331917799399358,
+     -0.2808749112166555
+    ],
+    "peers": 38,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": 7.593542455220872,
+    "clock_error_sigma_s": 1.755086909552725
+   },
+   {
+    "station": "Z80",
+    "night": "2021-03-24",
+    "points": 3,
+    "significance": 4.3642959464361715,
+    "mean_residual_arcsec": [
+     -0.38420444356804917,
+     0.13207734709649607
+    ],
+    "peers": 22,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "703",
+    "night": "2021-04-03",
+    "points": 4,
+    "significance": 5.094206424554356,
+    "mean_residual_arcsec": [
+     0.7504031993664992,
+     0.38143767482394536
+    ],
+    "peers": 36,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   },
+   {
+    "station": "Z80",
+    "night": "2021-04-05",
+    "points": 2,
+    "significance": 4.448501161692205,
+    "mean_residual_arcsec": [
+     -0.17416076502898045,
+     0.7002409478428276
+    ],
+    "peers": 21,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "along-track clock offset",
+    "clock_error_s": -31.08751539835895,
+    "clock_error_sigma_s": 7.185710301598405
+   },
+   {
+    "station": "Z80",
+    "night": "2021-04-11",
+    "points": 2,
+    "significance": 5.116659899959771,
+    "mean_residual_arcsec": [
+     -0.5619580215723022,
+     -0.36292338693272347
+    ],
+    "peers": 18,
+    "tier": "QUARANTINED_SENSOR_FAULT",
+    "cause": "single-station offset"
+   }
+  ]
+ },
+ "stage4": {
+  "wobble": {
+   "period_d": 0.6072621289732224,
+   "power": 0.034375399187464135,
+   "amplitude_mas": 36.372139926927275,
+   "position_angle_deg": 135.0,
+   "fap": 0.0008335812656246358,
+   "detected": false,
+   "nights": 1093,
+   "median_night_sigma_mas": 500.0
+  },
+  "outgassing": {
+   "A1": 1.0138513244320825e-12,
+   "A2": -2.903879669279908e-14,
+   "A3": 1.1686005035071123e-14,
+   "sigma": [
+    4.715775845406274e-13,
+    1.8363940358005192e-16,
+    1.0624556118841026e-13
+   ],
+   "A2_yarkovsky_max": 3.499134849636162e-14,
+   "radial_flag": false,
+   "transverse_flag": false,
+   "alert": false
+  }
+ }
+}

@@ -1,0 +1,57 @@
+{
+ "A2_max": 2.7701484226286283e-14,
+ "diameter_km": 0.34,
+ "density": 2400.0,
+ "cases": [
+  {
+   "thermal_inertia": 50.0,
+   "obliquity_deg": 0,
+   "A2": 7.976715321785382e-15
+  },
+  {
+   "thermal_inertia": 50.0,
+   "obliquity_deg": 180,
+   "A2": -7.977561155527187e-15
+  },
+  {
+   "thermal_inertia": 100.0,
+   "obliquity_deg": 0,
+   "A2": 1.3025639312193919e-14
+  },
+  {
+   "thermal_inertia": 100.0,
+   "obliquity_deg": 180,
+   "A2": -1.3026309894719716e-14
+  },
+  {
+   "thermal_inertia": 200.0,
+   "obliquity_deg": 0,
+   "A2": 1.9563731106732856e-14
+  },
+  {
+   "thermal_inertia": 200.0,
+   "obliquity_deg": 180,
+   "A2": -1.9563843373613653e-14
+  },
+  {
+   "thermal_inertia": 300.0,
+   "obliquity_deg": 0,
+   "A2": 2.342722066730723e-14
+  },
+  {
+   "thermal_inertia": 300.0,
+   "obliquity_deg": 180,
+   "A2": -2.3427162708464797e-14
+  },
+  {
+   "thermal_inertia": 600.0,
+   "obliquity_deg": 0,
+   "A2": 2.7701358400896054e-14
+  },
+  {
+   "thermal_inertia": 600.0,
+   "obliquity_deg": 180,
+   "A2": -2.7701484226286283e-14
+  }
+ ]
+}

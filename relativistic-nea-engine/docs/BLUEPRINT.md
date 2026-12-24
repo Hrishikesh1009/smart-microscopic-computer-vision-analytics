@@ -1,41 +1,57 @@
 # Relativistic N-Body and Thermophysical Ephemeris Engine
 
-**Master Technical Specification and Engineering Blueprint, Revision 2**
+**Master Technical Specification and Engineering Blueprint, Revision 3**
 
-Targets: 99942 Apophis and 101955 Bennu. Validation baselines: JPL Horizons (DE441), Gaia DR4, DAMIT, and published values.
+Targets: 99942 Apophis and 101955 Bennu. Validation baselines: JPL Horizons (DE441), JPL Sentry, Gaia DR4, DAMIT, and published values.
 
-This revision replaces the original nine-page blueprint. Every statement in it was checked against the implementation in this repository. Where the original was wrong, incomplete or not achievable, the text says so and section 14 lists the change. Measured results are in [VERIFICATION.md](VERIFICATION.md).
+This revision is built on the 11-page blueprint, the second source document, which adds the energy watchdog, the four-stage anomaly engine and new gates for a five-phase roadmap. Every statement was checked against the implementation in this repository. Where the source was wrong, incomplete or not achievable, the text says so and section 15 lists the change. Measured results are in [VERIFICATION.md](VERIFICATION.md).
 
 ## Summary of Enhancements
 
 **Structure**
 
-- Restored the missing content of the roadmap: the original PDF keeps only the Phase 4 and Phase 5 headings. Phases 1 to 3 here are reconstructed from the body of the document and marked as such.
-- Completed the broken sentence in section 1 (the frame is ICRF at the Solar System Barycentre, the time scale is TDB).
-- Added the components the original layout omits: ingestion daemon, language bindings, build system, tests, result files.
-- Added an acceptance criterion and an honest status to every gate.
+- Restored what the source leaves unsaid: the daemon, bindings, build and tests in the repository layout, the deep boundary condition of the heat equation, and a measured status for every gate.
+- Put the anomaly engine in its own section with the exact decision rules, which the source leaves open (how significant, how coherent, how many peers).
+- Added achievable replacements for the gates that the data cannot meet.
 
-**Technical corrections (the ones that change results)**
+**New in the 11-page source, now implemented**
 
-| Topic | Original | Revision 2 |
+| Feature | Implementation | Result |
 |---|---|---|
-| Stellar aberration | Apply it in the light-time step | Do **not** apply it: reported astrometry is already astrometric (0.51″ rms without it, 15.6″ with it) |
-| Solar light deflection | Not mentioned | Required |
+| Brouwer-law energy watchdog with rollback | `src/watchdog.hpp` | No unresolved fault; repairs a deliberately coarse tolerance |
+| Vereš weights and note-flag de-weighting | `python/nea_engine/weighting.py` | Bennu moves from 3σ to 1.4σ of JPL |
+| Studentized rejection with hysteresis | `analysis/orbit_determination.cpp` | Converges for all targets |
+| Two-tier routing and physical-signal search | `analysis/anomaly_engine.py` | 21 station-nights quarantined, 2 events escalated, no wobble, no outgassing |
+| Signal-injection harness | `scripts/run_anomaly_validation.py` | Kick test passes; clock and wobble tests fail |
+
+**Gaps closed by checking the source line by line**
+
+| Source requirement | Now |
+|---|---|
+| Virtual impactors handed automatically to the airburst solver | `python/nea_engine/entry.py`, used by the impact-probability run |
+| Zoomable 3-D Solar System view in the dashboard | Solar System tab |
+| Shadow centre computed every 0.05 s | Set to 0.05 s |
+
+**Technical corrections that change results**
+
+| Topic | Source | This revision |
+|---|---|---|
+| Energy check | Conserve the asteroid's barycentric energy | Not conserved in a moving planetary field: compare the change with the work done |
+| Clock-glitch gate | +2.5 s must be caught 100 % | 0.15σ on a typical night: undetectable |
+| Wobble gate | Recover 5 mas | Below the 8.4 mas measurement limit of the whole data set |
+| Studentized residual | `e / (σ √(1−h))` | Only for data inside the fit; rejected data need `(1+h)` or they never return |
+| Periodogram | Post-fit residuals | Night means with station offsets removed, or a false 0.99 d signal appears |
+| Stellar aberration | Apply it | Do **not** apply it (0.51″ rms without it, 15.6″ with it) |
 | Radiation pressure | Negative sign | Positive, away from the Sun |
-| IAS15 step control | `(ε / |b6|)^(1/7)`, not normalised | Normalised criterion; this build uses the Pham–Rein–Spiegel (2024) timescale |
-| Occultation star search | Stars within 2″ | Radius set by horizontal parallax (8.794″ per au⁻¹ of distance) |
-| Fitted parameter | Thermal inertia Γ | Transverse acceleration A2 (Γ is not observable from astrometry alone) |
-| State transition matrix | 6×6 | 7 parameters (position, velocity, A2) |
-| Radar astrometry | From MPC ADES mode `RAD` | From JPL's small-body radar API |
-| Star-catalogue bias | Gaia DR4 debiasing | Eggl et al. (2020), whose reference is Gaia DR2 |
-| Keyholes | Universally metre-wide | 26 m to 620 m for the Apophis cases found |
-| Ground track accuracy | Under 100 m | Limited by the orbit: about 0.8 km (1σ) from this engine's own fit without occultation data |
+| IAS15 step control | `(ε / |b6|)^(1/7)`, not normalised | Pham–Rein–Spiegel (2024) timescale |
+| Occultation star search | Stars within 2″ | Radius set by horizontal parallax |
+| Fitted parameter | Thermal inertia Γ | Transverse acceleration A2 |
 
 **Added insight**
 
-- A scenario for keyhole and deflection work: Apophis left JPL's Sentry risk list on 2021-02-21, so no real impact keyhole is reachable within its uncertainty. The 2036 keyhole sits about 1960σ from the real orbit; the engine stretches the Line of Variations to study it and calls it a virtual impactor.
-- A second orbit estimator (unscented filter) as an independent check on least squares.
-- Uncertainty that limits each product: spin phase for the 2029 tidal effect, orbit error for occultations, unmeasured density and thermal inertia for Yarkovsky.
+- Sentry check with a listed object (2010 RF12): 10.8 % impact probability against Sentry's 10.2 % with JPL's orbit.
+- A chronological occultation forecast: once earlier events are in the fit, later ones are predicted to hundredths of a second.
+- Which quantity limits each product: spin phase for tides, orbit error for occultations, density and thermal inertia for Yarkovsky, astrometric noise for the anomaly gates.
 
 ## 1. Mission, scope and performance targets
 
@@ -45,8 +61,9 @@ The engine propagates near-Earth asteroids over decades, maps gravitational keyh
 |---|---|---|---|---|
 | 10-year trajectory residual | < 50 m 3-D RMS | 1PN EIH, 16 main-belt asteroids, IAS15 | Horizons, `500@0`, ICRF | Met for Apophis when the initial state is fitted (21–29 m); not met for Bennu (166 m) |
 | Non-gravitational sensitivity | 1×10⁻¹⁵ au/d² | Thermal recoil, radar | Radar-constrained A2 | Met: A2 formal σ is 2×10⁻¹⁶ au/d² |
-| Keyhole resolution | < 10 m | LOV with 100k clones plus refinement | Sentry-II / Scout | Edges resolved to 5 m; no live Sentry object to compare geometry with |
-| Occultation track | < 100 m and < 0.1 s | Gaia DR4, IERS EOP | Observed chords | Time met and track 33–257 m **with JPL's orbit**; not met with this engine's own fit |
+| Keyhole resolution | < 10 m | LOV with 100k clones plus refinement | Sentry-II / Scout | Edges resolved to 5 m; Sentry probability reproduced for 2010 RF12 |
+| Occultation track | < 100 m and < 0.1 s | Gaia DR4, IERS EOP | Observed chords | Chronological forecast: < 0.1 s for 5 of 7 events, < 100 m for 2 of 7 |
+| Anomaly rejection | catch sensor faults, keep physics | Station-night routing | Signal injection | Kick passes; 2.5 s clock and 5 mas wobble are undetectable |
 
 ## 2. System architecture
 
@@ -56,6 +73,9 @@ flowchart LR
   B --> C[3 C++20 IAS15 core<br/>1PN EIH, harmonics, 16 asteroids]
   C --> D[4 Thermophysics<br/>facet heat solver, recoil, YORP]
   D --> C
+  B --> R[Anomaly engine<br/>weights, routing, discovery]
+  R --> B
+  W[Energy watchdog] --- C
   C --> E[5 Events<br/>B-plane keyholes, occultations]
   E --> F[6 Export<br/>HDF5 and VTK]
   F --> G[7 Rendering<br/>Blender, ParaView, Cartopy, FFmpeg]
@@ -72,16 +92,18 @@ C++20 owns every inner loop; Python orchestrates data, analysis and rendering th
 relativistic-nea-engine/
 ├── include/nea/        headers: constants, ephemeris, forces, IAS15, propagator,
 │                       time scales, mesh, thermal, orbit determination, keyholes
-├── src/                eih_1pn.cpp, ias15.cpp, timescales.cpp, ephemeris_spk.cpp,
+├── src/                eih_1pn.cpp, ias15.cpp, watchdog.hpp, timescales.cpp, ephemeris_spk.cpp,
 │                       mesh.cpp, thermal_pde.cpp, thermal_pde.cu,
 │                       rotational_tidal.cpp, srp_airburst.cpp, bindings.cpp
-├── analysis/           orbit_determination.cpp, ukf_orbit.py, bplane_keyholes.{cpp,cu},
+├── analysis/           orbit_determination.cpp, ukf_orbit.py, anomaly_engine.py, bplane_keyholes.{cpp,cu},
 │                       deflection_lambert.cpp, occultation_solver.py,
 │                       pinn_thermal_surrogate.py, synthetic_obs_gen.py, alert_bot_daemon.py
 ├── viz/                export_vtk_hdf5.py, blender_thermal_scene.py, hud_overlay.py,
 │                       render_pipeline.py, paraview_thermal.py, occultation_map_anim.py,
-│                       covariance_collapse.py, telescope_pointing.py, mission_control_cesium/
-├── python/nea_engine/  ingestion, daemon, astrometry, debiasing, spin, thermophysics, keyholes
+│                       covariance_collapse.py, demo_reel.py, telescope_pointing.py,
+│                       mission_control_cesium/
+├── python/nea_engine/  ingestion, daemon, astrometry, weighting, debiasing, spin,
+│                       thermophysics, keyholes
 ├── scripts/            one runnable script per verification gate
 ├── tests/              pytest suite, CUDA emulation shim
 ├── docs/               this blueprint and the verification report
@@ -156,9 +178,22 @@ The perturbers' states and accelerations come from the ephemeris, so no fixed-po
 - Predictor–corrector until the change in the last coefficient, relative to the acceleration, is below 10⁻¹⁶.
 - Compensated summation on every position and velocity update.
 - Step control with ε = 10⁻⁹ using the Pham–Rein–Spiegel timescale criterion, which avoids the step collapse the original error estimate can suffer.
-- Dense output for event finding and light-time solutions; variational equations for all 7 fitted parameters.
+- Dense output for event finding and light-time solutions.
+- Variational equations that include **every** acceleration's partial derivative. Newtonian terms alone leave errors of parts in 10⁴ per decade, enough to stop a nearly degenerate fit from converging.
 
 In the 2029 flyby the step falls to about 668 s (not "seconds"), from days in cruise.
+
+### 4.5 Energy watchdog
+
+A massless asteroid in a moving planetary field does **not** conserve its own energy, so the source's `|ΔE/E0|` test would fire on every flyby. The watchdog tests the work–energy balance instead:
+
+```text
+defect = E(t+Δt) − E(t) − ∫ P dt          (8-point Gauss–Legendre on each step)
+E = v²/2 − Σ μ_j / d_j ,   P = v·a + Σ μ_j d_j·(v − v_j) / d_j³
+accept while |Σ defect| / |E0| ≤ ε_w √N   (ε_w = 10⁻¹⁴, plus a round-off floor)
+```
+
+The floor allows for the finite precision of the time stamp during a close pass. On violation the step is rolled back, the tolerance tightened from 10⁻⁹ to 10⁻¹¹ and the step halved; a violation that survives is logged as `NUMERICAL_ANOMALY`.
 
 ## 5. Phase 3A: thermophysics, Yarkovsky and YORP
 
@@ -198,7 +233,9 @@ Orbit fitting determines the transverse drift (A2), not Γ. Converting A2 into p
 
 **Rotation.** Unit-quaternion Euler equations with Earth's gravity-gradient torque `τ = (3 μ_⊕ / r⁵) (r × I r)`. Apophis is a tumbler: the model reproduces the published precession period (27.356 h against 27.374 h). Its phase cannot be predicted to 2029, so the flyby result is a distribution over phases, not a single answer. The post-flyby spin axis feeds back into the thermal model.
 
-**Atmospheric entry.** Drag, ablation and pancake spreading (Chyba, Thomas and Zahnle 1993) in an exponential atmosphere, starting at 100 km: energy deposition with height, airburst altitude, TNT equivalent, overpressure radii and a strewn-field ellipse. Overpressure uses the Kinney–Graham free-air relation with ground reflection; the common Collins et al. (2005) fit is unsuitable for bursts as high as Chelyabinsk.
+**Handoff.** Every virtual impactor stopped at the 100 km interface goes to the entry model with its own speed relative to the rotating atmosphere, its entry angle and its ground point. Entries shallower than 0.5° are counted but not integrated. Size, density and strength are inputs, not results.
+
+**Atmospheric entry.** Drag, ablation and pancake spreading (Chyba, Thomas and Zahnle 1993) in an exponential atmosphere, starting at 100 km: energy deposition with height, airburst altitude, TNT equivalent, overpressure radii and a strewn-field ellipse. Air-burst overpressure uses the Kinney–Graham free-air relation with ground reflection, because the common Collins et al. (2005) fit is unsuitable for bursts as high as Chelyabinsk. Ground impacts use the Collins surface-burst fit.
 
 ## 7. Phase 3B: orbit determination
 
@@ -208,17 +245,66 @@ Orbit fitting determines the transverse drift (A2), not Γ. Converting A2 into p
 2. Light time, iterated, with the solar Shapiro delay.
 3. Solar gravitational light deflection. **No stellar aberration** for catalogue-referred astrometry.
 4. Catalogue debiasing (Eggl et al. 2020) for non-Gaia catalogues.
-5. Weights from the reported rmsRA and rmsDec, with floors for older data.
-6. Radar: round-trip delay and Doppler with the transmit and receive stations modelled separately (radar constrains round-trip delay, not geocentric distance directly).
+5. Weights from the reported rmsRA and rmsDec (never below 0.1″); otherwise section 8.1.
+6. Radar: round-trip delay and Doppler with the transmit and receive stations modelled separately.
 
 ### 7.2 Estimators
 
-- **Weighted nonlinear least squares** on the state and A2, with 7-parameter variational equations, automatic outlier rejection, and the 7×7 covariance.
-- **Unscented Kalman filter** (Figure 1 of the original) on the same parameters. It integrates sigma-point orbits instead of using derivatives, and takes the observations in apparition by apparition, nearest the epoch first.
+- **Weighted nonlinear least squares** on the state and A2, optionally A1 and A3, with outlier handling and the full covariance.
+- **Unscented Kalman filter** (Figure 1 of the source) on the same parameters. It integrates sigma-point orbits instead of using derivatives, and takes the observations in apparition by apparition, nearest the epoch first.
 
-The two agree for Apophis: A2 = −2.9342×10⁻¹⁴ and −2.9338×10⁻¹⁴ au/d², both ±2.0×10⁻¹⁶.
+The two agree for Apophis: A2 = −2.9340×10⁻¹⁴ and −2.9346×10⁻¹⁴ au/d², both ±2.0×10⁻¹⁶.
 
-## 8. Phase 4A: Line of Variations and B-plane keyholes
+## 8. Phase 3C: four-stage anomaly detection and signal discovery
+
+Goal: stop a clock glitch or a misidentified star from corrupting the covariance **without** throwing away real physics such as a binary companion or outgassing. No machine-learning classifier takes part in the orbit fit.
+
+### 8.1 Stage 1: before the fit
+
+- Debias star-catalogue positions (Eggl et al. 2020).
+- Never delete a record. MPC note codes are case-sensitive: **T** (time uncertain), **P** (position uncertain), **f** (plate or CCD flaw). One inflates σ by 3, two or more by 5. Lower-case `t` and `p` mean something else.
+- Without rmsRA/rmsDec, use the Vereš et al. (2017) value for the station, epoch, catalogue and mode: 0.2″ (F51) to 1.5″ (no catalogue); photographic 2.5″ to 10″.
+- More than four positions from one station in one night share their errors: scale σ by √(N/4).
+
+### 8.2 Stage 2: inside the fit
+
+Coupled 2-D optical and 1-D radar χ² rejection (Carpino et al. 2003). With residual vector `e`, weights `σ` and hat-matrix block `h`, the residual covariance is
+
+```text
+1 − h   for an observation inside the fit
+1 + h   for an observation outside it
+```
+
+Reject above χ = 3.2; recover below χ = 2.5. The source's `r = e / (σ √(1−h))` covers only the first line; applying it to rejected data keeps good observations out for ever. Rejection is annealed during the first iterations so that sub-milliarcsecond data survive a poor starting orbit.
+
+### 8.3 Stage 3: routing
+
+The unit is the station-night mean. A night is examined when its mean exceeds 4σ or contains a rejected record. Peers are other stations within ±3 days.
+
+| Tier | Rule | Action |
+|---|---|---|
+| `ESCALATED_PHYSICAL` | a peer deviates in the same direction (within 45°), by at least half as much, and significantly after correcting for the number of peers | kept, passed to stage 4 |
+| `QUARANTINED_SENSOR_FAULT` | no peer agrees; or the offset is along-track (> 4σ) with a quiet cross-track (< 2σ), logged with Δt = −Δs / v_sky | zero weight, written to the observatory-health table |
+
+The correction for the number of peers matters: with dozens of peers, one of them agreeing by chance is likely. A night with nothing to compare with keeps the stage 2 verdict.
+
+### 8.4 Stage 4: discovery
+
+- **Wobble:** weighted Lomb–Scargle of station-night means along four position angles, periods 0.5–100 d, false-alarm probability below 10⁻⁴ after the four trials. Subtract each station's mean offset first (stations with three or more nights); otherwise the clean data show a false period near one day.
+- **Outgassing:** fit A1, A2 and A3 together. Flag |A1| > 3σ, or |A2| above the largest Yarkovsky value the heat solver allows (thermal inertia 50–600, spin prograde and retrograde) plus 3σ. For Apophis the ceiling assumes Itokawa's density, 1900 kg/m³, because the real density is unmeasured.
+- **Numerics:** the watchdog of section 4.5.
+
+### 8.5 Signal-injection harness
+
+| Test | Source requirement | Outcome | Achievable replacement |
+|---|---|---|---|
+| A | +2.5 s on 5 points: quarantine all, shift < 10 m | Undetectable (0.15σ typical) | Offset of at least 8σ in the night mean: quarantine all, recover Δt within 20 % |
+| B | 5 mas, P = 4.2 d: recover P ± 0.05 d | Undetectable (limit 8.4 mas at 1σ) | 50 mas with current astrometry, or occultation-grade data |
+| C | A1 = 10⁻¹¹ au/d²: alert | Passes (23σ) | As stated, with occultation astrometry included |
+
+The replacements are proposals made after seeing the data; they are not passes of the original gates.
+
+## 9. Phase 4A: Line of Variations and B-plane keyholes
 
 1. Carry the 7×7 covariance to a date just before the encounter.
 2. Take the principal eigenvector **after scaling position, velocity and A2 to comparable units**; without a stated scaling the direction is arbitrary.
@@ -228,12 +314,14 @@ The two agree for Apophis: A2 = −2.9342×10⁻¹⁴ and −2.9338×10⁻¹⁴ 
 
 Sample spacing matters: with 100 000 clones over ±4000 km the spacing is 80 m, and narrower keyholes can be missed. State the spacing with any keyhole list.
 
-## 9. Phase 4B: stellar occultations
+**Validation against Sentry.** Use an object that is currently listed. For 2010 RF12, draw clones from the 9×9 covariance (state, A1, A2, A3), propagate past 2095 and count entries below 100 km. A Line of Variations in A2 alone is not enough here, because A3 carries much of the uncertainty.
+
+## 10. Phase 4B: stellar occultations
 
 1. Astrometric sky track over a 6-month window.
 2. Query Gaia DR4 along the track to G < 16 with a radius equal to the horizontal parallax plus a margin.
 3. Move each star to the event epoch with proper motion and parallax.
-4. Besselian fundamental plane through the geocentre, normal to the star direction; apply the difference in solar light deflection between star and asteroid; aberration cancels.
+4. Besselian fundamental plane through the geocentre, normal to the star direction, with the shadow centre every 0.05 s; apply the difference in solar light deflection between star and asteroid; aberration cancels.
 5. Intersect the shadow, using the silhouette of the 3-D shape, with the rotating WGS84 ellipsoid.
 6. Output centre line, limits, 1σ lines, and disappearance and reappearance times; keep only events that someone can see (Sun down, star up).
 
@@ -241,7 +329,7 @@ For an asteroid of 340 m the shadow is about 0.3 km wide and lasts about 10 ms a
 
 **Accuracy.** The track is only as good as the orbit. Check predictions against observed events that were kept out of the fit.
 
-## 10. Visualization and animation
+## 11. Visualization and animation
 
 Simulation and rendering are decoupled through HDF5 (trajectories, clones) and VTK/VTP (time-varying surfaces).
 
@@ -250,64 +338,67 @@ Simulation and rendering are decoupled through HDF5 (trajectories, clones) and V
 | 1. 2029 flyby and B-plane | Blender Cycles | Earth with Blue Marble texture and procedural clouds, LOV clone ribbon, B-plane grid and capture disc |
 | 2. Thermal inertia and recoil | Blender or ParaView | per-facet temperature, thermal lag, recoil and torque vectors |
 | 3. Occultation shadow sweep | Cartopy and Matplotlib; CesiumJS | orthographic globe, silhouette, UTC countdown, 1σ corridor, light-curve drop |
-| 4. Covariance collapse | Matplotlib | B-plane uncertainty shrinking as data arrive, 60 fps |
+| 4. Covariance collapse | Matplotlib | uncertainty shrinking from 6,600 km to 0.65 km (four orders of magnitude) as data arrive, 60 fps |
+| 5. Demo reel | FFmpeg and Pillow | 3840×2160, 60 fps, assembled from native 4K material only |
 
 The temperature colour scale of 150–380 K is a false-colour display range, not blackbody colour. Modelled temperatures for Apophis span a wider range over the orbit.
 
 **Rendering workflow**
 
 ```bash
-blender --background --python viz/blender_thermal_scene.py      # 3840×2160, 128 samples, denoised
-python viz/hud_overlay.py outputs/render/<folder>               # JD TDB, range, speed, 1PN ratio, drift
-ffmpeg -framerate 60 -i frames/frame_%05d.png -c:v libx264 -crf 16 \
-       -pix_fmt yuv420p -movflags +faststart apophis_4k_master.mp4
+python viz/render_pipeline.py --scene flyby        # export, Blender 4K (128 samples), HUD, H.264
+python viz/occultation_map_anim.py outputs/occultations_99942_2027-01-01.json
+python viz/covariance_collapse.py
+python viz/demo_reel.py                            # needs the 4K stills; commands in its header
 ```
 
-CRF 16 is visually lossless, not lossless. Use `-crf 0` or a lossless codec for an archival master. OptiX denoising needs an NVIDIA GPU; OpenImageDenoise is the CPU equivalent.
+CRF 16 is visually lossless, not lossless. Use `-crf 0` or a lossless codec for an archival master. OptiX denoising needs an NVIDIA GPU; OpenImageDenoise is the CPU equivalent. A full-motion 4K Blender sequence needs a GPU: on four CPU cores one frame takes about six minutes.
 
-## 11. Phase 5: defence, AI and mission control
+## 12. Phase 5: defence, AI and mission control
 
-### 11.1 Deflection
+### 12.1 Deflection
 
 - Kinetic impactor: `Δv = β m v_rel / M` along a chosen direction and date. Gravity tractor: `a = G m / d²`.
 - Re-propagate to the B-plane and report displacement along ζ per unit Δv. It falls from 228 km per mm/s (2027) to almost nothing in early 2029: deflect years ahead.
 - Multi-revolution Izzo Lambert solver, porkchop plots, latest launch date that still clears the keyhole.
 
-### 11.2 Synthetic observations
+### 12.2 Synthetic observations
 
 Ray-traced facet model with Hapke (with Lommel–Seeliger for comparison), tumbling attitude from the DAMIT solution, reduced-magnitude lightcurves compared with archival photometry, and delay-Doppler images for the 2029 pass.
 
-### 11.3 Alert bot
+### 12.3 Alert bot
 
 Watches Sentry (impact probability threshold), Scout (impact rating threshold) and occultation results for a configured site (shadow plus 3σ across the track). Sends to Telegram, Discord and e-mail. **Dry run by default**; an alert repeats only if its value doubles.
 
-### 11.4 Mission control dashboard
+### 12.4 Mission control dashboard
 
-CesiumJS views of the flyby, an interactive B-plane, clickable occultation corridors and observed-minus-computed charts that refresh.
+CesiumJS view of the flyby, a zoomable 3-D view of the orbits around the Sun, an interactive B-plane, clickable occultation corridors and observed-minus-computed charts that refresh.
 
-### 11.5 Telescope pointing
+### 12.5 Telescope pointing
 
 Topocentric apparent coordinates, refraction-corrected Alt/Az, non-sidereal rates, observing windows, FITS tables, ASCOM Alpaca and INDI control. **Safety rules:** dry run unless asked; never point near the Sun; never below the altitude limit; no daytime slews without an explicit flag; only for the present moment.
 
 Rate conventions differ and must not be mixed: ASCOM `RightAscensionRate` is an offset from sidereal in seconds of RA per sidereal second; INDI `TRACK_RATE_RA` is the total mount rate in arcsec/s (sidereal is 15.041).
 
-## 12. Roadmap and verification gates
+## 13. Roadmap and verification gates
 
-Phases 1 to 3 are **reconstructed**; the source PDF does not contain them.
-
-| Phase | Scope | Gate | Status |
+| Phase | Deliverables | Gate | Status |
 |---|---|---|---|
-| 1 Ingestion | feeds, cache, time scales | all feeds fetched and parsed | Passed |
-| 2 Dynamics | EIH, harmonics, IAS15 | < 50 m RMS over 10 years against Horizons | Passed for Apophis (fitted start); failed for Bennu |
-| 3 Physics and fitting | thermal, spin, entry, orbit determination | fitted A2 and drift agree with published values | Passed for orbits and drift (within 5 %); YORP not predictive |
-| 4 Prediction and visualization | keyholes, occultations, 4K pipeline | Sentry-II/Scout geometry; a real event to < 0.1 s; 4K/60 reel | Partly: see VERIFICATION.md |
-| 5 Defence, AI, mission control | deflection, surrogate, synthetics, alerts, dashboard | lightcurves match; surrogate within 1 % at 1000× speed; end-to-end run | Partly: see VERIFICATION.md |
+| 1 Ingestion and baseline | MPC ADES, IERS EOP, Gaia DR4, Horizons DE441, 16 main-belt perturbers | exact ICRF state at t₀ (TDB) cached with a 10-year ground truth | **Passed** |
+| 2 Relativistic core | IAS15 with compensated summation, EIH 1PN, J2/J4, watchdog | 10-year Apophis within 50 m 3-D RMS of Horizons, zero watchdog faults | **Passed with a fitted initial state** (21–29 m); unfitted arcs exceed 50 m |
+| 3 Orbit, thermal, anomaly | least squares, four-stage engine, two-tier routing, Yarkovsky/YORP solver | all three injection tests; match radar-constrained A2 | **Failed**: one of three tests passes; A2 within 1.1 % |
+| 4 Prediction and 4K | LOV keyhole mapper, Gaia occultation predictor, 4K pipeline | Sentry-II/Scout geometry; a real event to < 0.1 s; 4K/60 reel | **Passed with limits**: Sentry reproduced with JPL's orbit (own orbit gives half the probability); 5 of 7 events; reel contains no full-motion 4K Blender |
+| 5 Defence, AI, control | tidal spin, SRP and airburst, deflection and Lambert, surrogate, synthetics, alerts, dashboard, pointing | lightcurves match; surrogate within 1 % at 1000×; deflection behaves; end-to-end run | **Passed except the strict surrogate bound** (worst case 1.14 %, against the CPU solver) |
 
-## 13. Running the system
+The YORP solver exists but is not predictive. CUDA kernels compile and are emulated on the CPU; they have never run on a GPU.
+
+## 14. Running the system
 
 See the project [README](../README.md) for installation and one command per gate.
 
-## 14. Errata to Revision 1
+## 15. Errata
+
+Items 1–28 were found in the first (9-page) document. All of them still apply to the 11-page one except 21, which the second document fixes.
 
 1. MPC `get-obs` does not supply the radar astrometry; use JPL `sb_radar`.
 2. Eggl et al. debiasing is referred to Gaia DR2, not DR4.
@@ -336,11 +427,32 @@ See the project [README](../README.md) for installation and one command per gate
 25. The LOV eigenvector depends on the scaling of the variables.
 26. Radar constrains round-trip delay rather than geocentric distance.
 27. A surrogate in (r, ν, ω) has a redundant variable and the wrong third one.
-28. A track better than 100 m is not reachable with typical orbit uncertainty.
+28. A track better than 100 m needs occultation data in the orbit fit.
+
+Added for the 11-page version:
+
+29. A massless asteroid does not conserve energy in an ephemeris field; the watchdog must compare the change with the work done.
+30. The studentized residual needs `1+h` for observations outside the fit.
+31. "Multi-observatory coherent" needs a significance rule corrected for the number of peers.
+32. A clock offset can only be diagnosed when the along-track offset is significant and the cross-track one is not.
+33. Note codes T, P and f are case-sensitive; the Apophis records carry none of them.
+34. A periodogram of raw residuals finds a false period near one day from station biases.
+35. A 2.5 s clock error cannot be detected in Apophis astrometry.
+36. A 5 mas wobble is below what the whole data set can measure.
+37. The outgassing test needs occultation astrometry.
+38. The Yarkovsky ceiling depends on the unmeasured density.
+39. The surrogate gate names the CUDA solver; it was measured against the CPU solver.
+40. Apophis is not on Sentry, so the keyhole gate has to use another listed object.
+41. Section 2 announces four data feeds and lists five.
+42. A grazing entry can skip back out of the atmosphere; it must not be scored as a surface burst.
 
 ## References
 
 - Rein and Spiegel (2015), IAS15, *MNRAS* 446, 1424.
+- Carpino, Milani and Chesley (2003), automatic outlier rejection, *Icarus* 166, 248.
+- [Vereš, Farnocchia, Chesley and Chamberlin (2017)](https://arxiv.org/pdf/1703.03479), astrometric weights, *Icarus* 296, 139.
+- [MPC ADES field values](https://docs.minorplanetcenter.net/mpc-ops-docs/observations/valid-ades-values/), note codes.
+- Fujiwara et al. (2006), Itokawa density, *Science* 312, 1330.
 - Pham, Rein and Spiegel (2024), a new timestep criterion for IAS15.
 - Park, Folkner, Williams and Boggs (2021), DE440 and DE441, *AJ* 161, 105.
 - Eggl, Farnocchia, Chamberlin and Chesley (2020), *Icarus* 339, 113596.

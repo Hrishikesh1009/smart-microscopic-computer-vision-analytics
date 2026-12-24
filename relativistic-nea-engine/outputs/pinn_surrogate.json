@@ -1,0 +1,33 @@
+{
+ "training_cases": 900,
+ "test_cases": 200,
+ "force_error_percent": {
+  "median": 0.07152786883960931,
+  "p95": 0.30161832915717324,
+  "max": 1.1421736455719333
+ },
+ "energy_balance_error_percent_max": 0.08505891209810157,
+ "seconds_per_pde_solve": 1.6644399468104045,
+ "seconds_per_surrogate_evaluation": 1.8506574630737305e-06,
+ "speedup": 899377.6428221136,
+ "drift_m_per_yr": {
+  "surrogate": -190.66524799008866,
+  "solver": -190.61070650644035,
+  "difference_percent": 0.028614071396071417
+ },
+ "reference_solver": "CPU solver (the CUDA kernels, run in CPU emulation, give identical temperatures; no GPU was available)",
+ "monte_carlo": {
+  "clones": 1000000,
+  "wall_s_pre": 23.047355890274048,
+  "A2_pre_flyby": {
+   "median": -2.1882519547977483e-14,
+   "p05": -3.3233958940957763e-14,
+   "p95": -1.1674289273674894e-14
+  },
+  "A2_post_flyby": {
+   "median": -2.12200810091196e-14,
+   "p05": -3.244714931580676e-14,
+   "p95": -1.1077423503790977e-14
+  }
+ }
+}

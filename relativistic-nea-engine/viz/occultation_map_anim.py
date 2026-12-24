@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Animate an occultation shadow sweeping the globe (blueprint section 7):
+"""Animate an occultation shadow sweeping the globe (blueprint section 11):
 orthographic map, centre line, limits and 1-sigma corridor, the asteroid
 silhouette, a UTC countdown and the light curve expected on the centre line.
 

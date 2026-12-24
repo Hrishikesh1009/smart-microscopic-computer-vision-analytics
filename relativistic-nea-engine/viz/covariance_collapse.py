@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Animate the uncertainty of Apophis' 2029 encounter collapsing as real
-observations arrive (blueprint section 7): the orbit is refitted at a series of
+observations arrive (blueprint section 11): the orbit is refitted at a series of
 data cut-offs and its covariance carried to the encounter.
 
     python viz/covariance_collapse.py            # fit, save data, render 4K

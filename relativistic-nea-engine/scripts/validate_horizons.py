@@ -52,12 +52,13 @@ def residuals(desig: str, start: str, stop: str, *, nbody: bool = False, epsilon
     ng = engine.jpl_solution(desig, times[0]).nongrav if nongrav else core.NonGrav()
     prop = engine.propagator(epsilon=epsilon, **force)
     wall = time.time()
-    res = prop.run(times[0], truth[0], [ng], times[-1], outputs=list(times), nbody=nbody)
+    res = prop.run(times[0], truth[0], [ng], times[-1], outputs=list(times), nbody=nbody, watchdog=True)
     wall = time.time() - wall
     got = res["states"][:, 0, :]
     dr = np.linalg.norm(got[:, :3] - truth[:, :3], axis=1) * AU_M
     return {"rms_m": rms_m(got[:, :3] - truth[:, :3]), "max_m": float(dr.max()), "end_m": float(dr[-1]),
             "steps": int(res["steps"]), "min_dt_s": float(res["min_dt"]) * 86400.0, "wall_s": wall,
+            "watchdog_faults": int(res["watchdog_faults"]), "watchdog_rollbacks": len(res["watchdog_events"]),
             "t": times, "dr_m": dr, "approaches": res["approaches"]}
 
 
@@ -101,8 +102,10 @@ def main() -> None:
         f = fitted_residuals(desig, start, stop, fit_a2=fit_a2, a2_guess=a2)
         verdict = "pass" if u["rms_m"] < GATE_M else ("pass (fit)" if f["rms_m"] < GATE_M else "FAIL")
         print(f"{label:36s} {u['rms_m']:15.1f} {f['rms_m']:13.1f} {nb['rms_m']:13.1f} {verdict:>11s}")
-        report.append({"arc": label, "unfitted": {k: u[k] for k in ("rms_m", "max_m", "steps", "min_dt_s", "wall_s")},
-                       "n_body_rms_m": nb["rms_m"], "fitted": f, "verdict": verdict})
+        report.append({"arc": label, "unfitted": {k: u[k] for k in ("rms_m", "max_m", "steps", "min_dt_s", "wall_s",
+                                                         "watchdog_faults", "watchdog_rollbacks")},
+                       "n_body_rms_m": nb["rms_m"], "n_body_watchdog_faults": nb["watchdog_faults"],
+                       "fitted": f, "verdict": verdict})
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=1))
     print("written", args.out)

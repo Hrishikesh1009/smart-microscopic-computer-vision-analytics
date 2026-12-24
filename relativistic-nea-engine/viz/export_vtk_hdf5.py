@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blueprint section 7: export state tensors, thermal surface fields, B-plane
+"""Blueprint section 11: export state tensors, thermal surface fields, B-plane
 samples and occultation tracks to HDF5 and VTK.
 
     python viz/export_vtk_hdf5.py --what flyby thermal bplane occultation

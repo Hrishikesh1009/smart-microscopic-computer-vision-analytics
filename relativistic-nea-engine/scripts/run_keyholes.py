@@ -18,8 +18,11 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "python"))
 sys.path.insert(0, str(HERE))
-from nea_engine import PROJECT_ROOT, core, engine, keyholes  # noqa: E402
+from nea_engine import PROJECT_ROOT, core, engine, entry, keyholes  # noqa: E402
 from run_orbit_determination import fit  # noqa: E402
+
+
+APOPHIS_BODY = (340.0, 2400.0, 3.0e6)      # diameter m, density kg/m^3, strength Pa (assumed)
 
 
 def orbit_solution():
@@ -79,6 +82,10 @@ def main() -> None:
         else:
             merged.append(k)
     found = merged
+    for k in found:        # hand the virtual impactor in each keyhole to the entry model
+        if k["impact"]:
+            k["atmospheric_entry"] = entry.from_lov(lov.spec.state, lov.spec.direction, lov.ng, lov.spec.epoch,
+                                                    k["sigma"], lov.spec.t_end, *APOPHIS_BODY)
 
     report = {
         "clones": args.clones, "half_width_km": args.half_width_km, "t_end": args.end,

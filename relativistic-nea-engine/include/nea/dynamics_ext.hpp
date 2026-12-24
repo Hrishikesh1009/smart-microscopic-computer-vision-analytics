@@ -47,8 +47,8 @@ struct EntryResult {
     bool airburst = false;         // disrupted before reaching the ground
 };
 EntryResult simulate_entry(const EntryConfig& cfg);
-// Peak ground overpressure (Pa): Kinney-Graham air blast with ground
-// reflection, and the Collins, Melosh & Marcus (2005) fit for comparison.
+// Peak ground overpressure (Pa). Air bursts: Kinney-Graham with ground
+// reflection. Surface bursts (altitude 0): Collins, Melosh & Marcus (2005).
 double overpressure(double energy_Mt, double burst_alt_m, double distance_m);
 double overpressure_collins(double energy_Mt, double burst_alt_m, double distance_m);
 // Ground distance (m) at which `overpressure` falls to `pressure_Pa`.

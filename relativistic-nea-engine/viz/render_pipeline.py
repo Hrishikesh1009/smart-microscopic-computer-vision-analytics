@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export -> Blender -> HUD -> FFmpeg (blueprint section 7).
+"""Export -> Blender -> HUD -> FFmpeg (blueprint section 11).
 
     python viz/render_pipeline.py --scene flyby                    # 4K, 60 fps master
     python viz/render_pipeline.py --scene flyby --preview          # 1280x720, 16 spp

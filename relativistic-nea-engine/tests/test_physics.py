@@ -99,6 +99,12 @@ def test_overpressure_falls_with_distance_and_radius_inverts_it():
     assert core.overpressure(0.5, 30_000.0, radius) == pytest.approx(1_000.0, rel=0.02)
 
 
+def test_ground_impact_blast_uses_the_surface_burst_fit():
+    # Collins et al. (2005): 1 kPa at about 5.8 km for 1 kt, scaling as energy^(1/3).
+    assert core.overpressure_radius(1.0, 0.0, 1_000.0) == pytest.approx(58_000.0, rel=0.02)
+    assert core.overpressure(1.0, 0.0, 20_000.0) == core.overpressure_collins(1.0, 0.0, 20_000.0)
+
+
 def test_opik_plane_of_a_straight_line_encounter():
     """With no gravity bending to speak of, |b| is the miss distance."""
     r = np.array([1e-3, 2e-4, 0.0])

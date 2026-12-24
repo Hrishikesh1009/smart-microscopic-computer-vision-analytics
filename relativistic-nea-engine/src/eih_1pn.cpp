@@ -65,11 +65,27 @@ Geo geocentric(const Trajectory& step, int particle, double t, const Ephemeris& 
     return {Vec3(x[0], x[1], x[2]) - re, Vec3(v[0], v[1], v[2]) - ve};
 }
 
-// Detect a distance minimum inside [ta, tb] (integration order) and record the
-// close approach, plus the atmosphere-interface crossing for impacts.
+// Record the downward crossing of the atmosphere interface (the impact) and the
+// distance minimum inside [ta, tb] (integration order). The crossing can fall in
+// an earlier step than the minimum. Returns true once an impactor has passed its
+// minimum, so the caller stops watching it.
 bool detect_approach(const Trajectory& step, int particle, double ta, double tb, const Geo& ga, const Geo& gb,
                      const Ephemeris& eph, double limit, RunResult& out) {
     const double dir = tb > ta ? 1.0 : -1.0;
+    const double r_entry = (R_EARTH_KM + ATMOSPHERE_KM) / AU_KM;
+    const double early = std::min(ta, tb);                       // ends of the step in physical time
+    const double r_early = norm(dir > 0 ? ga.r : gb.r), r_late = norm(dir > 0 ? gb.r : ga.r);
+    auto record_entry = [&](double outside, double inside) {
+        for (int it = 0; it < 80 && std::fabs(inside - outside) > 1e-10; ++it) {
+            const double mid = 0.5 * (outside + inside);
+            if (norm(geocentric(step, particle, mid, eph).r) > r_entry) outside = mid;
+            else inside = mid;
+        }
+        const Geo e = geocentric(step, particle, outside, eph);
+        out.impacts.push_back({particle, outside, norm(e.r), e.r, e.v});
+    };
+    if (r_early > r_entry && r_late <= r_entry) record_entry(early, std::max(ta, tb));
+
     const double fa = dot(ga.r, ga.v) * dir, fb = dot(gb.r, gb.v) * dir;
     const double reach = norm(ga.r - gb.r);
     const double near = std::min(norm(ga.r), norm(gb.r)) - reach;
@@ -86,16 +102,8 @@ bool detect_approach(const Trajectory& step, int particle, double ta, double tb,
     const double d = norm(g.r);
     if (d > limit) return false;
     out.approaches.push_back({particle, tc, d, g.r, g.v});
-    const double r_entry = (R_EARTH_KM + ATMOSPHERE_KM) / AU_KM;
     if (d >= r_entry) return false;
-    double a = ta, b = tc;
-    for (int it = 0; it < 80 && std::fabs(b - a) > 1e-10; ++it) {
-        const double mid = 0.5 * (a + b);
-        if (norm(geocentric(step, particle, mid, eph).r) > r_entry) a = mid;
-        else b = mid;
-    }
-    const Geo e = geocentric(step, particle, a, eph);
-    out.impacts.push_back({particle, a, norm(e.r), e.r, e.v});
+    if (r_early > r_entry && r_late > r_entry) record_entry(early, tc);   // in and out within one step
     return true;
 }
 
@@ -221,6 +229,51 @@ void drive(Ias15& ig, double t0, double t1, int npart, int offset, const std::ve
     out.min_dt = ig.min_dt();
 }
 
+// Energy watchdog for one asteroid. `bodies` returns the perturber states at t,
+// `slot` is the asteroid's index in the integrator arrays.
+template <class Bodies>
+Watchdog make_watchdog(Bodies bodies, int n_bodies, int slot, double eps_w) {
+    auto energy = [=](double t, const double* x, const double* v) {
+        const BodyState* b = bodies(t, x, v);
+        const Vec3 r = get3(x, slot);
+        double e = 0.5 * norm2(get3(v, slot));
+        for (int j = 0; j < n_bodies; ++j) e -= b[j].mu / norm(r - b[j].r);
+        return e;
+    };
+    auto power = [=](double t, const double* x, const double* v, const double* a) {
+        const BodyState* b = bodies(t, x, v);
+        const Vec3 r = get3(x, slot), u = get3(v, slot);
+        double p = dot(u, get3(a, slot));
+        for (int j = 0; j < n_bodies; ++j) {
+            const Vec3 d = r - b[j].r;
+            const double s = norm(d);
+            p += b[j].mu * dot(d, u - b[j].v) / (s * s * s);
+        }
+        return p;
+    };
+    auto floor = [=](double t, const double* x, const double* v) {
+        const BodyState* b = bodies(t, x, v);
+        const Vec3 r = get3(x, slot);
+        // One tick of the time argument moves perturber j by |v_j| * tick.
+        const double tick = std::nextafter(std::fabs(t), 1e300) - std::fabs(t);  // days
+        double rate = 0.0, size = 0.5 * norm2(get3(v, slot));
+        for (int j = 0; j < n_bodies; ++j) {
+            const double s = norm(r - b[j].r);
+            rate += b[j].mu * norm(b[j].v) / (s * s);
+            size += b[j].mu / s;
+        }
+        return tick * rate + 8.0 * 2.220446049250313e-16 * size;
+    };
+    return Watchdog(energy, power, floor, eps_w);
+}
+
+void collect(const Watchdog& wd, RunResult& out) {
+    out.watchdog_events = wd.events();
+    out.watchdog_faults = wd.faults();
+    out.watchdog_error = wd.relative_error();
+    out.watchdog_worst = wd.worst_ratio();
+}
+
 }  // namespace
 
 Vec3 Propagator::acceleration(double t, const Vec3& r, const Vec3& v, const NonGrav& ng) const {
@@ -263,7 +316,16 @@ RunResult Propagator::run(double t0, const std::vector<double>& state, const std
             const Vec3 T = cross(unit(cross(rh, vh)), unit(rh));
             const Vec3 dA2 = marsden_g(ng[0], norm(rh)) * T;
             for (int k = 0; k < N_PARTIALS; ++k) {
-                Vec3 da = gravity_gradient(r, get3(xx, 1 + k), b, cache.n);
+                const Vec3 dr = get3(xx, 1 + k), dv = get3(vv, 1 + k);
+                Vec3 da = gravity_gradient(r, dr, b, cache.n);
+                const double size = std::max(norm(dr), norm(dv));
+                if (size > 0.0) {
+                    const double h = 1e-7 / size;  // a 15 km nudge
+                    const Vec3 v0 = get3(vv, 0);
+                    da += (minor_accel(r + dr * h, v0 + dv * h, b, cache.n, t, force_, ng[0]) +
+                           minor_accel(r - dr * h, v0 - dv * h, b, cache.n, t, force_, ng[0]) * -1.0) *
+                          (0.5 / h);
+                }
                 if (k == 6) da += dA2;
                 put3(aa, 1 + k, da);
             }
@@ -275,7 +337,14 @@ RunResult Propagator::run(double t0, const std::vector<double>& state, const std
     Ias15 ig(3 * nsys, force, io);
     ig.set_state(t0, x.data(), v.data());
     RunResult out;
+    Watchdog wd;
+    if (opt.watchdog) {
+        auto bodies = [&cache](double t, const double*, const double*) { return cache.at(t); };
+        wd = make_watchdog(bodies, cache.n, 0, opt.watchdog_eps);
+        ig.set_watchdog(&wd);
+    }
     drive(ig, t0, t1, npart, 0, ng, opt, *eph_, dead, out);
+    collect(wd, out);
     return out;
 }
 
@@ -357,7 +426,23 @@ RunResult Propagator::run_nbody(double t0, const std::vector<double>& state, con
     Ias15 ig(3 * n, force, ias_);
     ig.set_state(t0, x.data(), v.data());
     RunResult out;
+    Watchdog wd;
+    BodyState seen[N_MASSIVE];
+    if (opt.watchdog) {
+        // Perturber states are the integrated ones.
+        auto bodies = [&seen, nb](double, const double* xx, const double* vv) {
+            for (int i = 0; i < nb; ++i) {
+                seen[i].r = get3(xx, i);
+                seen[i].v = get3(vv, i);
+                seen[i].mu = massive_gm(i);
+            }
+            return static_cast<const BodyState*>(seen);
+        };
+        wd = make_watchdog(bodies, nb, nb, opt.watchdog_eps);
+        ig.set_watchdog(&wd);
+    }
     drive(ig, t0, t1, npart, nb, ng, opt, *eph_, dead, out);
+    collect(wd, out);
     return out;
 }
 

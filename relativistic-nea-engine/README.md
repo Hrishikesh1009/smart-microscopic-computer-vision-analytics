@@ -34,9 +34,12 @@ Build options: `-DNEA_ENABLE_CUDA=ON` for the GPU kernels (needs the CUDA toolki
 | Ten-year residuals against Horizons | `python scripts/validate_horizons.py` |
 | Orbit determination (least squares) | `python scripts/run_orbit_determination.py --target 99942` |
 | Orbit determination (unscented filter) | `python analysis/ukf_orbit.py --target 99942` |
+| Four-stage anomaly engine | `python analysis/anomaly_engine.py --target 99942` |
+| Signal-injection tests | `python scripts/run_anomaly_validation.py` |
 | Thermal model and Yarkovsky | `python scripts/run_thermophysics.py` |
 | Tidal spin and atmospheric entry | `python scripts/run_spin_and_entry.py` |
 | B-plane keyholes | `python scripts/run_keyholes.py` |
+| Impact probability against Sentry, with airburst modelling of the impactors | `python scripts/validate_sentry.py` |
 | Occultations for six months | `python analysis/occultation_solver.py --target 99942 --start 2027-01-01` |
 | Occultation prediction check | `python scripts/validate_occultations.py` |
 | Deflection and porkchop | `python scripts/run_deflection.py` |
@@ -46,6 +49,7 @@ Build options: `-DNEA_ENABLE_CUDA=ON` for the GPU kernels (needs the CUDA toolki
 | 4K flyby video | `python viz/render_pipeline.py --scene flyby` |
 | Occultation animation | `python viz/occultation_map_anim.py` |
 | Covariance collapse | `python viz/covariance_collapse.py` |
+| 4K demo reel (after the two animations and the 4K stills) | `python viz/demo_reel.py` |
 | Dashboard | `python viz/mission_control_cesium/build_data.py` then `python viz/mission_control_cesium/serve.py` |
 | Telescope plan | `python viz/telescope_pointing.py --site LON LAT HEIGHT_M` |
 | Alerts (dry run) | `python analysis/alert_bot_daemon.py --once` |
@@ -66,7 +70,7 @@ python analysis/occultation_solver.py --observer LON LAT HEIGHT_M --out outputs/
 python analysis/alert_bot_daemon.py --occultations outputs/my_site.json
 ```
 
-Before using a real mount, read the safety rules in section 11.5 of the blueprint and test against a simulator. ASCOM rate signs have been tested only against a mock server.
+Before using a real mount, read the safety rules in section 12.5 of the blueprint and test against a simulator. ASCOM rate signs have been tested only against a mock server.
 
 ## Data sources and credit
 

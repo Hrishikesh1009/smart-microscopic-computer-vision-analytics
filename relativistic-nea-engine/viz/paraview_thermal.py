@@ -1,4 +1,4 @@
-"""ParaView rendering of the thermal time series (blueprint section 7).
+"""ParaView rendering of the thermal time series (blueprint section 11).
 
     pvbatch --force-offscreen-rendering viz/paraview_thermal.py [--frames N] [--width W --height H]
 

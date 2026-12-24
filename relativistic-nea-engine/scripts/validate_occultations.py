@@ -4,8 +4,10 @@ actually observed (MPC records, 2021-2022).
 
 For each event the solver searches Gaia DR4 itself, finds the star, and predicts
 the shadow's time and position at the observer. Two orbits are used:
-  fit : this engine's orbit fitted WITHOUT any occultation data (independent);
-  jpl : JPL's solution (which used these events, so it is not independent).
+  fit      : this engine's orbit fitted WITHOUT any occultation data;
+  forecast : fitted with only the data taken before the event's date, earlier
+             occultations included - what could have been predicted then;
+  jpl      : JPL's solution (which used these events, so it is not independent).
 """
 from __future__ import annotations
 
@@ -48,15 +50,20 @@ def compare(orbit, event: dict, sil, t_obs: float, point_au: np.ndarray) -> dict
     return out
 
 
-def orbits() -> dict:
-    f = fit("99942")  # occultations held out
+def fitted_orbit(label: str, **kwargs):
+    f = fit("99942", **kwargs)
     ng = core.NonGrav(f["jpl"].nongrav.A1, f["res"]["A2"], 0.0)
     for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
         setattr(ng, attr, getattr(f["jpl"].nongrav, attr))
     t0, t1 = engine.tdb_days("2021-03-01"), engine.tdb_days("2022-04-15")
-    jpl = engine.jpl_solution("99942", "2021-03-01")
     cov = np.asarray(f["res"]["covariance"]).reshape(7, 7)
-    return {"fit": occ.make_orbit(np.asarray(f["res"]["state"]), f["epoch"], ng, t0, t1, cov, "fit"),
+    return occ.make_orbit(np.asarray(f["res"]["state"]), f["epoch"], ng, t0, t1, cov, label)
+
+
+def orbits() -> dict:
+    t0, t1 = engine.tdb_days("2021-03-01"), engine.tdb_days("2022-04-15")
+    jpl = engine.jpl_solution("99942", "2021-03-01")
+    return {"fit": fitted_orbit("fit"),  # occultations held out
             "jpl": occ.make_orbit(jpl.state, jpl.epoch, jpl.nongrav, t0, t1, None, "jpl")}
 
 
@@ -72,7 +79,8 @@ def main() -> None:
         grid = np.linspace(t_obs - 0.02, t_obs + 0.02, 9)
         u, dist = occ.astrometric_track(models["jpl"], grid)
         stars = occ.query_stars(u, dist, 16.0, log=lambda *_: None)
-        for name, orbit in models.items():
+        forecast = fitted_orbit("forecast", occultations_in_fit=True, before=row["obstime"][:10])
+        for name, orbit in (models | {"forecast": forecast}).items():
             events = occ.find_events(orbit, stars, grid, u, dist, log=lambda *_: None)
             target = np.array([float(row["rastar"]), float(row["decstar"])])
 

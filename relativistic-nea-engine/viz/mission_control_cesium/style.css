@@ -38,6 +38,10 @@ main { flex: 1; display: flex; min-height: 0; }
 .legend i { display: inline-block; margin-right: 6px; vertical-align: middle; font-style: normal; }
 .dot { width: 8px; height: 8px; border-radius: 50%; }
 .dot.s1 { background: var(--series-1); }
+.dot.s2 { background: var(--series-2); }
+.dot.sun { background: var(--ink); }
+#ss-time { flex: 1; min-width: 140px; max-width: 420px; accent-color: var(--series-1); }
+#ss-date { color: var(--ink); font-variant-numeric: tabular-nums; }
 .bar { width: 3px; height: 14px; }
 .bar.s2 { background: var(--series-2); }
 .ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); }

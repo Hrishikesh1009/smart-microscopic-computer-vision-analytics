@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Physics-informed surrogate of the thermal solver (blueprint section 8.3).
+"""Physics-informed surrogate of the thermal solver (blueprint section 5.3).
 
 The 1-D heat equation with a radiating surface is scale invariant: for a given
 shape, T/T* depends only on the Sun's declination delta and the thermal
@@ -270,6 +270,8 @@ def main() -> None:
         print("Solving independent test cases")
         xt, yt, _ = make_dataset(mesh, args.test, 2)
         cache.parent.mkdir(parents=True, exist_ok=True)
+        if not (np.isfinite(y).all() and np.isfinite(yt).all()):
+            raise RuntimeError("thermal solver returned non-finite forces; refusing to train on them")
         np.savez(cache, x=x, y=y, xt=xt, yt=yt, per_solve=per_solve)
 
     delta, absorbed = absorbed_curve(mesh)

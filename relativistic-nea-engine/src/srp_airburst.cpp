@@ -110,6 +110,9 @@ double overpressure_collins(double energy_Mt, double zb, double r) {
 // measured under the Chelyabinsk airburst, where the Collins et al. fit (made
 // for low bursts) gives only ~0.2 kPa.
 double overpressure(double energy_Mt, double zb, double r) {
+    // A burst on the ground is the case the Collins fit was made for. Doubling
+    // the free-air pressure there would overstate far-field radii almost threefold.
+    if (zb <= 0.0) return overpressure_collins(energy_Mt, 0.0, r);
     const double w = energy_Mt * 1.0e9;  // kg TNT
     const double z = std::hypot(r, zb) / std::cbrt(w);
     const double sq = [](double x) { return 1.0 + x * x; }(z / 4.5);

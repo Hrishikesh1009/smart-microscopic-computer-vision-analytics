@@ -2,33 +2,84 @@
  "clones": 100000,
  "half_width_km": 4000.0,
  "t_end": "2037-01-01",
- "wall_s": 382.2492871284485,
+ "wall_s": 337.67825174331665,
  "gpu": false,
  "nominal": {
-  "xi_km": 9474.95055602503,
-  "zeta_km": 47362.407515159626,
-  "sigma_zeta_m": 634.054168542043
+  "xi_km": 9474.950697628532,
+  "zeta_km": 47362.41048339798,
+  "sigma_zeta_m": 633.7166558258286
  },
  "clone_spacing_m": 80.00080000800008,
  "impacts_2029": 0,
  "impact_keyhole_clones": 8,
  "keyholes": [
   {
-   "sigma": -1956.0511766303225,
-   "zeta_km": 46122.16577832773,
-   "zeta_offset_km": -1240.241736831893,
-   "sigmas_from_nominal": 1956.0511766303225,
-   "xi_km": 9471.269768675607,
-   "return_utc": "2036-04-13T08:52:56Z",
-   "min_distance_km": 2092.8576654631415,
+   "sigma": -1957.0929547493124,
+   "zeta_km": 46122.16874309666,
+   "zeta_offset_km": -1240.241740301317,
+   "sigmas_from_nominal": 1957.0929547493124,
+   "xi_km": 9471.268839889755,
+   "return_utc": "2036-04-13T08:52:43Z",
+   "min_distance_km": 2097.105227327738,
    "impact": true,
-   "period_after_2029_yr": 1.1673509199008736,
+   "period_after_2029_yr": 1.167350902282385,
    "resolution_m": 5.0,
-   "width_m": 618.7485289192409,
+   "width_m": 618.748102504469,
    "zeta_edges_km": [
-    46121.853278500814,
-    46122.47202702973
-   ]
+    46121.852498331165,
+    46122.47124643367
+   ],
+   "atmospheric_entry": {
+    "impactors": 1,
+    "simulated": 1,
+    "grazing_not_simulated": 0,
+    "assumed": {
+     "diameter_m": 340.0,
+     "density_kg_m3": 2400.0,
+     "strength_MPa": 3.0
+    },
+    "percentiles": [
+     5,
+     50,
+     95
+    ],
+    "latitude_range_deg": [
+     22.9,
+     22.9
+    ],
+    "ground_points": [
+     [
+      22.85,
+      -125.06
+     ]
+    ],
+    "speed_km_s": [
+     12.449,
+     12.449,
+     12.449
+    ],
+    "angle_deg": [
+     59.136,
+     59.136,
+     59.136
+    ],
+    "energy_kt": [
+     914763.354,
+     914763.354,
+     914763.354
+    ],
+    "peak_deposition_alt_km": [
+     0.003,
+     0.003,
+     0.003
+    ],
+    "airburst_fraction": 0.0,
+    "radius_1kPa_km": [
+     548.999,
+     548.999,
+     548.999
+    ]
+   }
   }
  ]
 }

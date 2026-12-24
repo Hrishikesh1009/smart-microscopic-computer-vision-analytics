@@ -8,4 +8,7 @@ __pycache__/
 # large generated frames and meshes (viz/ scripts rebuild them)
 outputs/render/
 outputs/export/
+# 4K intermediates; both are contained in outputs/video/demo_reel_4k.mp4
+outputs/video/covariance_collapse_4k.mp4
+outputs/video/occultation_*_4k.mp4
 *.log

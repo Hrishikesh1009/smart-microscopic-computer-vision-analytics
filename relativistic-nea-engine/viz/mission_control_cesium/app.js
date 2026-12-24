@@ -401,12 +401,122 @@ function renderResidualSide() {
     element("p", `Radar: ${d.radar.length} measurements in the fit.`, { class: "muted" }));
 }
 
+// ------------------------------------------------------------ Solar System
+// Orthographic 3D view of the heliocentric orbits (au), drawn on a canvas.
+const ss = { yaw: -0.6, pitch: 0.9, scale: 0, index: 0, playing: null, hits: [] };
+
+function drawSolar() {
+  const d = state.data.solar;
+  const { g, width, height } = fitCanvas($("ss-canvas"));
+  if (!ss.scale || ss.width !== width) {      // refit on first draw and when the width changes
+    ss.scale = Math.min(width, height) / 3.6;
+    ss.width = width;
+  }
+  const cy = Math.cos(ss.yaw), sy = Math.sin(ss.yaw), cp = Math.cos(ss.pitch), sp = Math.sin(ss.pitch);
+  const project = ([x, y, z]) => {
+    const u = x * cy - y * sy, v = x * sy + y * cy;
+    return [width / 2 + u * ss.scale, height / 2 - (v * sp + z * cp) * ss.scale];
+  };
+  const line = (points, colour, alpha, lineWidth) => {
+    g.strokeStyle = colour; g.globalAlpha = alpha; g.lineWidth = lineWidth;
+    g.beginPath();
+    points.forEach((p, i) => { const [a, b] = project(p); if (i) g.lineTo(a, b); else g.moveTo(a, b); });
+    g.stroke();
+    g.globalAlpha = 1;
+  };
+  line([[0, 0, 0], [1.8, 0, 0]], css("--axis"), 1, 1);
+  g.fillStyle = css("--ink-2");
+  const [ax, ay] = project([1.8, 0, 0]);
+  g.textAlign = "left";
+  g.fillText("vernal equinox", Math.min(ax + 4, width - g.measureText("vernal equinox").width - 2), ay);
+  ss.hits = [];
+  for (const body of d.bodies) {
+    const colour = css(body.kind === "planet" ? "--series-1" : "--series-2");
+    line(body.orbit, colour, 0.45, 1);
+    line(body.track.slice(Math.max(0, ss.index - 20), ss.index + 1), colour, 1, 2.5);
+    const at = body.track[ss.index];
+    const [x, y] = project(at);
+    g.fillStyle = colour;
+    g.beginPath(); g.arc(x, y, body.kind === "planet" ? 4.5 : 3.5, 0, 2 * Math.PI); g.fill();
+    g.fillStyle = css("--ink");
+    g.textAlign = "left";
+    g.fillText(body.name, x + 7, y + (body.kind === "planet" ? -6 : 14));
+    ss.hits.push({ x, y, text: `${body.name}\n${Math.hypot(...at).toFixed(3)} au from the Sun` });
+  }
+  g.fillStyle = css("--ink");
+  const [sx, syy] = project([0, 0, 0]);
+  g.beginPath(); g.arc(sx, syy, 5, 0, 2 * Math.PI); g.fill();
+  $("ss-date").textContent = d.dates[ss.index];
+  $("ss-time").value = String(ss.index);
+}
+
+function separation(a, b) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function renderSolarSide() {
+  const d = state.data.solar;
+  const earth = d.bodies.find((b) => b.name === "Earth").track[ss.index];
+  const rows = d.bodies.filter((b) => b.name !== "Earth").map((b) => [b.name,
+    Math.hypot(...b.track[ss.index]).toFixed(3), separation(b.track[ss.index], earth).toFixed(3)]);
+  side(`Positions on ${d.dates[ss.index]}`, table(["Body", "from Sun", "from Earth"], rows),
+    element("p", "Distances in au. Frame: heliocentric ecliptic J2000. Positions are sampled every 4 days, "
+      + "so use the 2029 flyby view for the close approach itself.", { class: "muted" }));
+}
+
+function solarStep(index) {
+  ss.index = index;
+  drawSolar();
+  renderSolarSide();
+}
+
+function solarPlay(on) {
+  clearInterval(ss.playing);
+  ss.playing = on ? setInterval(() => solarStep((ss.index + 1) % state.data.solar.dates.length), 80) : null;
+  $("ss-play").textContent = on ? "Pause" : "Play";
+  $("ss-play").setAttribute("aria-pressed", String(on));
+}
+
+function initSolar() {
+  const canvas = $("ss-canvas");
+  const slider = $("ss-time");
+  slider.max = String(state.data.solar.dates.length - 1);
+  const today = new Date().toISOString().slice(0, 10);
+  ss.index = Math.max(0, state.data.solar.dates.findIndex((d) => d >= today));
+  slider.addEventListener("input", () => solarStep(Number(slider.value)));
+  $("ss-play").addEventListener("click", () => solarPlay(!ss.playing));
+  $("ss-top").addEventListener("click", () => { ss.yaw = 0; ss.pitch = Math.PI / 2; ss.scale = 0; drawSolar(); });
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    ss.scale = Math.min(20000, Math.max(20, ss.scale * Math.exp(-e.deltaY * 0.0015)));
+    drawSolar();
+  }, { passive: false });
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerup", () => { drag = null; });
+  canvas.addEventListener("pointermove", (e) => {
+    if (drag) {
+      ss.yaw += (e.clientX - drag[0]) * 0.008;
+      ss.pitch = Math.min(Math.PI / 2, Math.max(0, ss.pitch + (e.clientY - drag[1]) * 0.008));
+      drag = [e.clientX, e.clientY];
+      drawSolar();
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    const hit = ss.hits.find((h) => Math.hypot(h.x - (e.clientX - rect.left), h.y - (e.clientY - rect.top)) < 9);
+    tooltip(e, hit && hit.text);
+  });
+  canvas.addEventListener("pointerleave", () => tooltip(null, null));
+}
+
 // ------------------------------------------------------------------- views
 function show(view) {
   state.view = view;
   document.querySelectorAll('[role="tab"]').forEach((b) =>
     b.setAttribute("aria-selected", String(b.dataset.view === view)));
   $("globe").hidden = !(view === "trajectory" || view === "occultations");
+  $("solar").hidden = view !== "solar";
+  if (view !== "solar") solarPlay(false);
   $("keyholes").hidden = view !== "keyholes";
   $("residuals").hidden = view !== "residuals";
   tooltip(null, null);
@@ -416,6 +526,7 @@ function show(view) {
       widget.container.style.visibility = view === "trajectory" ? "visible" : "hidden";
     }
     corridors.show = view === "occultations";
+    if (view === "solar") { viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY); }
     if (view === "trajectory") {
       viewer.camera.setView({ destination: Cesium.Cartesian3.fromDegrees(20, 45, 2.6e8) });
     } else {
@@ -424,6 +535,7 @@ function show(view) {
     }
   }
   if (view === "trajectory") renderTrajectorySide();
+  if (view === "solar") solarStep(ss.index);
   if (view === "keyholes") { renderKeyholeSide(); bplaneReset(); }
   if (view === "occultations") renderOccultationSide();
   if (view === "residuals") { renderResidualSide(); drawResiduals(); }
@@ -444,18 +556,20 @@ async function poll() {
 
 async function main() {
   try {
-    const [k, o, r, c] = await Promise.all([load("keyholes.json"), load("occultations.json"),
-      load("residuals.json"), load("flyby.czml")]);
-    state.data = { keyholes: k, occultations: o, residuals: r };
+    const [k, o, r, c, s] = await Promise.all([load("keyholes.json"), load("occultations.json"),
+      load("residuals.json"), load("flyby.czml"), load("solar_system.json")]);
+    state.data = { keyholes: k, occultations: o, residuals: r, solar: s };
     state.flybyDoc = c;
   } catch (err) {
     $("status").textContent = `could not load data (run build_data.py): ${err.message}`;
     return;
   }
+  initSolar();
   initBplane();
   initResiduals();
   document.querySelectorAll('[role="tab"]').forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
   window.addEventListener("resize", () => {
+    if (state.view === "solar") drawSolar();
     if (state.view === "keyholes") drawBplane();
     if (state.view === "residuals") drawResiduals();
   });

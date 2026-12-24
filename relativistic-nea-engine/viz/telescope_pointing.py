@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Topocentric pointing, tracking rates, schedules, ASCOM Alpaca and INDI
-control and FITS export (blueprint section 8.4).
+control and FITS export (blueprint section 12.5).
 
     # plan a night (prints a table, writes a FITS ephemeris)
     python viz/telescope_pointing.py --site -17.879 28.761 2396 --start 2027-01-10T20:00 --hours 12

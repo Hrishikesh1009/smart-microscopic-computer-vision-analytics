@@ -6,6 +6,8 @@
 
 namespace nea {
 
+class Watchdog;
+
 using ForceFn = std::function<void(double t, const double* x, const double* v, double* a)>;
 
 struct Ias15Options {
@@ -45,6 +47,10 @@ public:
     // when already at t_stop. Appends to `traj` when given.
     bool step(double t_stop, Trajectory* traj = nullptr);
     void integrate(double t_stop, Trajectory* traj = nullptr);
+    // Verify the work-energy theorem on every step (not owned; may be null).
+    void set_watchdog(Watchdog* w) { watchdog_ = w; }
+    double epsilon() const { return eps_; }  // tolerance in use (tightened on a violation)
+
     // Instantaneous velocity change (resets the coefficient predictor).
     void kick(const double* dv);
 
@@ -63,6 +69,9 @@ private:
     Ias15Options opt_;
     ias15::Basis basis_;
     ias15::Work w_{};
+    Watchdog* watchdog_ = nullptr;
+    double eps_ = 1e-9;
+    double defect(double dt, double& floor);
     double t_ = 0.0, t_comp_ = 0.0, dt_ = 0.0, dt_done_ = 0.0, dt_prev_ = 0.0, min_dt_ = 1e300;
     bool have_a0_ = false;
     long steps_ = 0, rejected_ = 0, evals_ = 0, floor_run_ = 0;

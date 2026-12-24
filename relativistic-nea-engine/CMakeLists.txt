@@ -40,7 +40,7 @@ add_library(nea_core STATIC
   analysis/orbit_determination.cpp
   analysis/bplane_keyholes.cpp
   analysis/deflection_lambert.cpp)
-target_include_directories(nea_core PUBLIC include ${ERFA_INCLUDE_DIR})
+target_include_directories(nea_core PUBLIC include src ${ERFA_INCLUDE_DIR})
 target_link_libraries(nea_core PUBLIC ${ERFA_LIBRARY})
 if(OpenMP_CXX_FOUND)
   target_link_libraries(nea_core PUBLIC OpenMP::OpenMP_CXX)

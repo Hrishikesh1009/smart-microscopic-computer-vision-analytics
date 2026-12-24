@@ -14,6 +14,7 @@
     <h1>NEA Mission Control</h1>
     <nav role="tablist" aria-label="Views">
       <button role="tab" data-view="trajectory" aria-selected="true">2029 flyby</button>
+      <button role="tab" data-view="solar" aria-selected="false">Solar System</button>
       <button role="tab" data-view="keyholes" aria-selected="false">B-plane keyholes</button>
       <button role="tab" data-view="occultations" aria-selected="false">Occultation corridors</button>
       <button role="tab" data-view="residuals" aria-selected="false">O−C residuals</button>
@@ -24,6 +25,22 @@
   <main>
     <section id="stage">
       <div id="globe"></div>
+
+      <div id="solar" class="panel" hidden>
+        <div class="toolbar">
+          <span>Drag to rotate, scroll to zoom.</span>
+          <button id="ss-play" aria-pressed="false">Play</button>
+          <input id="ss-time" type="range" min="0" value="0" step="1" aria-label="Date">
+          <strong id="ss-date"></strong>
+          <button id="ss-top">Top view</button>
+        </div>
+        <canvas id="ss-canvas" aria-label="Three-dimensional view of the orbits around the Sun"></canvas>
+        <div class="legend">
+          <span><i class="dot s1"></i>planets</span>
+          <span><i class="dot s2"></i>asteroids</span>
+          <span><i class="dot sun"></i>Sun</span>
+        </div>
+      </div>
 
       <div id="keyholes" class="panel" hidden>
         <div class="toolbar">

@@ -152,6 +152,7 @@ PYBIND11_MODULE(NEA_MODULE_NAME, m) {
         .def_readwrite("j2_jupiter", &ForceConfig::j2_jupiter)
         .def_readwrite("j2_saturn", &ForceConfig::j2_saturn)
         .def_readwrite("belt", &ForceConfig::belt)
+        .def_readwrite("self_belt", &ForceConfig::self_belt)
         .def_readwrite("earth_oblate_limit_au", &ForceConfig::earth_oblate_limit_au)
         .def_readwrite("j4_limit_au", &ForceConfig::j4_limit_au);
 
@@ -164,6 +165,7 @@ PYBIND11_MODULE(NEA_MODULE_NAME, m) {
              }),
              py::arg("A1") = 0.0, py::arg("A2") = 0.0, py::arg("A3") = 0.0)
         .def_readwrite("A1", &NonGrav::A1)
+        .def_readwrite("dt", &NonGrav::dt)
         .def_readwrite("A2", &NonGrav::A2)
         .def_readwrite("A3", &NonGrav::A3)
         .def_readwrite("r0", &NonGrav::r0)

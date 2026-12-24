@@ -53,7 +53,7 @@ def compare(orbit, event: dict, sil, t_obs: float, point_au: np.ndarray) -> dict
 def fitted_orbit(label: str, **kwargs):
     f = fit("99942", **kwargs)
     ng = core.NonGrav(f["jpl"].nongrav.A1, f["res"]["A2"], 0.0)
-    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
         setattr(ng, attr, getattr(f["jpl"].nongrav, attr))
     t0, t1 = engine.tdb_days("2021-03-01"), engine.tdb_days("2022-04-15")
     cov = np.asarray(f["res"]["covariance"]).reshape(7, 7)

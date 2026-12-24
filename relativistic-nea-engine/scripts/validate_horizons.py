@@ -74,7 +74,7 @@ def fitted_residuals(desig: str, start: str, stop: str, *, fit_a2: bool = False,
     npar = 7 if fit_a2 else 6
     for _ in range(iterations):
         ng = core.NonGrav(base.A1, a2, base.A3)
-        for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+        for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
             setattr(ng, attr, getattr(base, attr))
         res = prop.run(times[0], x, [ng], times[-1], outputs=list(times), variational=True)
         resid = truth[:, :3] - res["states"][:, 0, :3]

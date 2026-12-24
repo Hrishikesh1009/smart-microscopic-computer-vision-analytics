@@ -16,6 +16,7 @@ struct ForceConfig {
     bool j2_jupiter = true;
     bool j2_saturn = true;
     bool belt = true;                // 16 main-belt perturbers
+    int self_belt = 0;               // number of a belt asteroid being integrated: it must not pull itself
     double earth_oblate_limit_au = 1.0;   // Horizons EOBL_LIM
     double j4_limit_au = 0.02;            // J4 only during close flybys
 };
@@ -34,6 +35,9 @@ struct NonGrav {
     double sur[3][2 * NG_HARM + 1] = {};
     // Gravity tractor: constant along-velocity acceleration in a time window.
     double tractor = 0.0, tractor_t0 = 0.0, tractor_t1 = 0.0;
+    // Comets: g(r) is evaluated at the distance the object had `dt` days earlier
+    // (Yeomans & Chodas 1989; JPL's DT), by two-body motion about the Sun.
+    double dt = 0.0;
 };
 
 // Zonal harmonics of a body with unit pole p; d = particle - body (au).
@@ -101,6 +105,36 @@ NEA_HD inline Vec3 srp_accel(const Vec3& r_helio, double amrat_cr) {
     return (amrat_cr * p * to_aud2 / (r * r)) * (r_helio / r);
 }
 
+// Heliocentric distance `dt` days after the state (rh, vh), two-body motion in
+// universal variables (valid for elliptic and hyperbolic orbits).
+NEA_HD inline double kepler_distance(const Vec3& rh, const Vec3& vh, double dt) {
+    const double r0 = norm(rh), sq = std::sqrt(GM_SUN);
+    const double sigma = dot(rh, vh) / sq, alpha = 2.0 / r0 - norm2(vh) / GM_SUN;
+    double chi = sq * dt / r0, r = r0;
+    for (int i = 0; i < 40; ++i) {
+        const double z = alpha * chi * chi;
+        double c, s;
+        if (z > 1e-4) {
+            const double q = std::sqrt(z);
+            c = (1.0 - std::cos(q)) / z;
+            s = (q - std::sin(q)) / (q * z);
+        } else if (z < -1e-4) {
+            const double q = std::sqrt(-z);
+            c = (std::cosh(q) - 1.0) / -z;
+            s = (std::sinh(q) - q) / (q * -z);
+        } else {
+            c = 0.5 - z / 24.0 + z * z / 720.0;
+            s = 1.0 / 6.0 - z / 120.0 + z * z / 5040.0;
+        }
+        const double f = sigma * chi * chi * c + (1.0 - alpha * r0) * chi * chi * chi * s + r0 * chi - sq * dt;
+        r = sigma * chi * (1.0 - z * s) + (1.0 - alpha * r0) * chi * chi * c + r0;
+        const double step = f / r;
+        chi -= step;
+        if (std::fabs(step) < 1e-12 * (1.0 + std::fabs(chi))) break;
+    }
+    return r;
+}
+
 // Heliocentric non-gravitational acceleration (au/day^2).
 NEA_HD inline Vec3 nongrav_accel(const NonGrav& ng, const Vec3& rh, const Vec3& vh, double t) {
     Vec3 acc;
@@ -109,7 +143,7 @@ NEA_HD inline Vec3 nongrav_accel(const NonGrav& ng, const Vec3& rh, const Vec3& 
     const Vec3 N = unit(cross(rh, vh));
     const Vec3 T = cross(N, R);
     if (ng.A1 != 0.0 || ng.A2 != 0.0 || ng.A3 != 0.0)
-        acc += marsden_g(ng, r) * (ng.A1 * R + ng.A2 * T + ng.A3 * N);
+        acc += marsden_g(ng, ng.dt != 0.0 ? kepler_distance(rh, vh, -ng.dt) : r) * (ng.A1 * R + ng.A2 * T + ng.A3 * N);
     if (ng.amrat_cr != 0.0) acc += srp_accel(rh, ng.amrat_cr);
     if (ng.surrogate) {
         const Vec3 e = cross(vh, cross(rh, vh)) / GM_SUN - R;

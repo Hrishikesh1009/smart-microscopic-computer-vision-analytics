@@ -2,6 +2,7 @@
 
 Propagates near-Earth asteroids with relativistic N-body dynamics, fits their orbits from raw astrometry, models their thermal recoil, finds B-plane keyholes and stellar occultations, and renders the results. Built for 99942 Apophis and 101955 Bennu.
 
+- [observatory/README.md](observatory/README.md): **the app**. Pick any body, then track, analyse, predict and check it for anomalies in 3-D (`python -m observatory`)
 - [docs/BLUEPRINT.md](docs/BLUEPRINT.md): the specification (revised, with errata)
 - [docs/VERIFICATION.md](docs/VERIFICATION.md): what was measured, what passed, what did not
 

@@ -10,6 +10,7 @@ import io
 import json
 import logging
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -85,7 +86,7 @@ def cached(name: str, produce, max_age_h: float | None = None) -> Path:
             return path
         raise
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".part")
+    tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}-{threading.get_ident()}.part")  # safe if two write at once
     tmp.write_bytes(blob)
     tmp.replace(path)
     return path

@@ -71,7 +71,7 @@ class Fit:
 
 def nongrav_like(base, a1: float, a2: float, a3: float):
     ng = core.NonGrav(float(a1), float(a2), float(a3))
-    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
         setattr(ng, attr, getattr(base, attr))
     return ng
 
@@ -317,13 +317,18 @@ def yarkovsky_ceiling(target: str = "99942", *, refresh: bool = False) -> dict:
     return report
 
 
-def outgassing_check(target: str, obs: astrometry.ObservationSet, routing: Routing, guess: np.ndarray) -> dict:
-    """Fit A1, A2 and A3 together and compare them with what sunlight can do."""
-    fit = fit_orbit(target, obs, quarantine=routing.quarantine, estimate_a13=True, guess=guess)
+def outgassing_check(target: str, obs: astrometry.ObservationSet, routing: Routing, guess: np.ndarray,
+                     ceiling: float | None = None, epoch: str = "2021-01-01") -> dict:
+    """Fit A1, A2 and A3 together and compare them with what sunlight can do.
+
+    ``guess`` is a state at ``epoch``.
+    """
+    fit = fit_orbit(target, obs, epoch=epoch, quarantine=routing.quarantine, estimate_a13=True, guess=guess)
     cov = np.asarray(fit.result["full_covariance"])
     sig = np.sqrt(np.diag(cov))[[7, 6, 8]]
     a = np.array([fit.result["A1"], fit.result["A2"], fit.result["A3"]])
-    ceiling = yarkovsky_ceiling(target)["A2_max"] * DENSITY_ALLOWANCE[target]
+    if ceiling is None:
+        ceiling = yarkovsky_ceiling(target)["A2_max"] * DENSITY_ALLOWANCE[target]
     radial = bool(abs(a[0]) > OUTGAS_SIGMA * sig[0])
     transverse = bool(abs(a[1]) > ceiling + OUTGAS_SIGMA * sig[1])
     return {"A1": float(a[0]), "A2": float(a[1]), "A3": float(a[2]), "sigma": [float(v) for v in sig],

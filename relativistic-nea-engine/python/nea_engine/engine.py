@@ -28,9 +28,14 @@ def eop_table():
     return table
 
 
+# Force options applied to every propagator unless overridden (used to set
+# self_belt when the object being fitted is itself one of the belt perturbers).
+DEFAULT_FORCE: dict = {}
+
+
 def propagator(*, epsilon: float = 1e-9, dt_initial: float = 0.1, **force):
     cfg = core.ForceConfig()
-    for k, v in force.items():
+    for k, v in {**DEFAULT_FORCE, **force}.items():
         if not hasattr(cfg, k):
             raise AttributeError(f"unknown force option {k!r}")
         setattr(cfg, k, v)
@@ -92,7 +97,7 @@ def jpl_solution(desig: str, epoch: float | str) -> Solution:
     for p in info["orbit"].get("model_pars", []):
         params[p["name"]] = float(p["value"])
     for key, attr in (("A1", "A1"), ("A2", "A2"), ("A3", "A3"), ("R0", "r0"), ("NM", "m"), ("NN", "n"),
-                      ("NK", "k"), ("ALN", "aln")):
+                      ("NK", "k"), ("ALN", "aln"), ("DT", "dt")):
         if key in params:
             setattr(ng, attr, params[key])
     if "AMRAT" in params:

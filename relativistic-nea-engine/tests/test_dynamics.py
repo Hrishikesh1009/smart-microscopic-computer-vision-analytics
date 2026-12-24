@@ -117,3 +117,18 @@ def test_lambert_recovers_a_circular_orbit(revolutions):
 def test_deflection_models():
     assert core.kinetic_impulse(570.0, 6000.0, 4.0e10, 3.6) == pytest.approx(3.6 * 570 * 6000 / 4.0e10)
     assert core.tractor_accel(1000.0, 340.0) == pytest.approx(6.6743e-11 * 1000 / 340.0 ** 2)
+
+
+def test_a_failure_inside_the_parallel_fit_is_reported_not_fatal(engine, eop):
+    """A trajectory that stops at an impact cannot be observed afterwards."""
+    prop = engine.propagator()
+    t0 = 0.0
+    earth, velocity, _ = engine.ephemeris().state(399, t0)
+    offset = np.array([60_000.0 / core.AU_KM, 0.0, 0.0])
+    falling = np.concatenate([np.asarray(earth) + offset, np.asarray(velocity)])   # dropped onto the Earth
+    o = core.Observation()
+    o.type, o.t, o.jd_utc = 0, t0 + 30.0, float(core.tdb_to_utc(t0 + 30.0))
+    o.obs_r, o.obs_v = np.asarray(earth) + [0.0, 1.0, 0.0], np.asarray(velocity)
+    o.value1, o.value2, o.sigma1, o.sigma2 = 0.0, 0.0, 1e-6, 1e-6
+    with pytest.raises(RuntimeError, match="outside integrated span"):
+        core.predict_observations(prop, eop, t0, falling, core.NonGrav(), [o] * 64)

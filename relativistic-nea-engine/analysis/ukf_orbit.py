@@ -90,7 +90,7 @@ def run(target: str, epoch: str = "2021-01-01", passes: int = 2, offset_km: floa
     jpl = engine.jpl_solution(target, t0)
     prop = engine.propagator()
     ng = core.NonGrav(jpl.nongrav.A1, 0.0, 0.0)
-    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
         setattr(ng, attr, getattr(jpl.nongrav, attr))
 
     # The filter works in units of the prior standard deviations.

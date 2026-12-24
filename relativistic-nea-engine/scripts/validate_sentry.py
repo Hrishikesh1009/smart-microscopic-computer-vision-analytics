@@ -30,7 +30,7 @@ AU_M = core.AU_KM * 1000.0
 
 def nongrav(base, A1: float, A2: float, A3: float):
     ng = core.NonGrav(A1, A2, A3)
-    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
         setattr(ng, attr, getattr(base, attr))
     return ng
 

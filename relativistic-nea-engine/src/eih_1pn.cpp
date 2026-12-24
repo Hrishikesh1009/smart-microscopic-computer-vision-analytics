@@ -45,6 +45,9 @@ struct BodyCache {
     done:
         load_bodies(chains.data(), p->ephemeris().buffer().data(), n, tt, b, p->force().relativity,
                     p->force().relativity_sources);
+        if (const int self = p->force().self_belt)
+            for (int i = 0; i < n; ++i)
+                if (massive_naif_id(i) == 2000000 + self) b[i].mu = 0.0;
         t = tt;
         return b;
     }

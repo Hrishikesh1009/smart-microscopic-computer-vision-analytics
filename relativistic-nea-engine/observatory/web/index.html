@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Observatory</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" },
+  "integrity": {
+    "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js": "sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view" aria-label="3-D view. Drag to rotate, scroll or pinch to zoom, click a label to select."></canvas>
+<div id="labels"></div>
+
+<header id="top">
+  <div id="brand"><button id="home" title="Back to the overview">Observatory</button></div>
+  <div id="search">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results"
+           placeholder="Search any planet, moon, asteroid, comet, spacecraft, star or exoplanet system">
+    <ul id="results" role="listbox" hidden></ul>
+  </div>
+  <nav id="views" aria-label="View">
+    <button data-view="solar" aria-pressed="true">Solar system</button>
+    <button data-view="stars" aria-pressed="false">Nearby stars</button>
+    <button data-view="system" aria-pressed="false" hidden>Planet system</button>
+  </nav>
+  <div id="chips" aria-label="Quick picks"></div>
+</header>
+
+<aside id="panel" aria-live="polite">
+  <button id="panel-toggle" aria-expanded="true" title="Show or hide the panel">Details</button>
+  <div id="panel-body">
+    <div id="title"></div>
+    <div id="tabs" role="tablist" hidden>
+      <button role="tab" data-tab="analyse" aria-selected="true">Analyse</button>
+      <button role="tab" data-tab="track" aria-selected="false">Track</button>
+      <button role="tab" data-tab="predict" aria-selected="false">Predict</button>
+      <button role="tab" data-tab="anomaly" aria-selected="false">Anomaly</button>
+    </div>
+    <div id="content"></div>
+  </div>
+</aside>
+
+<footer id="bar">
+  <div id="clock">
+    <span id="utc">—</span>
+    <span id="rate-note"></span>
+  </div>
+  <div id="controls">
+    <button id="back" title="Run time backwards" aria-label="Run time backwards">◀◀</button>
+    <button id="play" title="Play or pause" aria-label="Play or pause">▶</button>
+    <label>Speed
+      <select id="speed">
+        <option value="1">real time</option>
+        <option value="3600">1 hour/s</option>
+        <option value="86400" selected>1 day/s</option>
+        <option value="864000">10 days/s</option>
+        <option value="8640000">100 days/s</option>
+      </select>
+    </label>
+    <button id="now">Now</button>
+    <label>Date (UTC) <input id="date" type="datetime-local" min="1990-02-01T00:00" max="2099-12-01T00:00"></label>
+    <label class="check"><input type="checkbox" id="opt-orbits" checked> Orbits</label>
+    <label class="check"><input type="checkbox" id="opt-labels" checked> Labels</label>
+    <label class="check" title="Off: every body is drawn at its true size"><input type="checkbox" id="opt-enlarge"> Enlarge bodies</label>
+  </div>
+  <div id="status" role="status"></div>
+  <div id="credits"></div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -104,7 +104,7 @@ def tractor(sc: Scenario, start: str, months: float, spacecraft_kg: float = 1000
     t0 = engine.tdb_days(start)
     accel = core.tractor_accel(spacecraft_kg, standoff_m)        # m/s^2
     ng = core.NonGrav(sc.ng.A1, sc.ng.A2, sc.ng.A3)
-    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
         setattr(ng, attr, getattr(sc.ng, attr))
     ng.tractor, ng.tractor_t0, ng.tractor_t1 = accel * DAY ** 2 / AU_M, t0, t0 + months * 30.4375
     s = sc.state(t0)

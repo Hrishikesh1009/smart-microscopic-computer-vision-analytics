@@ -539,7 +539,7 @@ def main() -> None:
 
         f = fit(args.target, occultations_in_fit=True)
         ng = core.NonGrav(f["jpl"].nongrav.A1, f["res"]["A2"], 0.0)
-        for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+        for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
             setattr(ng, attr, getattr(f["jpl"].nongrav, attr))
         state, epoch = np.asarray(f["res"]["state"]), f["epoch"]
         cov = np.asarray(f["res"]["covariance"]).reshape(7, 7)

@@ -58,7 +58,7 @@ def fit(target: str, epoch: str = "2021-01-01", use_debias: bool = True, radar: 
     guess[:3] += offset_km / core.AU_KM * np.array([0.6, -0.64, 0.48])
     prop = engine.propagator()
     ng0 = core.NonGrav(jpl.nongrav.A1, 0.0, 0.0)  # start without any Yarkovsky knowledge
-    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr"):
+    for attr in ("r0", "m", "n", "k", "aln", "amrat_cr", "dt"):
         setattr(ng0, attr, getattr(jpl.nongrav, attr))
     opt = core.OdOptions()
     opt.estimate_A2 = True

@@ -3,6 +3,7 @@
 // Optical astrometry is reduced against star catalogues, so it is compared with
 // the light-time corrected direction plus differential solar deflection. No
 // stellar aberration is applied, unlike what the original blueprint asked for.
+#include <exception>
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -173,6 +174,23 @@ void span(const std::vector<Observation>& obs, double& lo, double& hi) {
     hi += 1.0;
 }
 
+// An exception may not leave an OpenMP region (the process would abort), so the
+// first one is kept and thrown again once the loop has ended.
+template <class Body>
+void parallel_for(long n, int chunk, const Body& body) {
+    std::exception_ptr error;
+#pragma omp parallel for schedule(dynamic, chunk)
+    for (long i = 0; i < n; ++i) {
+        try {
+            body(i);
+        } catch (...) {
+#pragma omp critical
+            if (!error) error = std::current_exception();
+        }
+    }
+    if (error) std::rethrow_exception(error);
+}
+
 }  // namespace
 
 std::vector<Predicted> predict_observations(const Propagator& prop, const EopTable& eop, double epoch,
@@ -183,8 +201,7 @@ std::vector<Predicted> predict_observations(const Propagator& prop, const EopTab
     span(obs, lo, hi);
     const Path path = integrate(prop, epoch, state, ng, lo, hi, false);
     std::vector<Predicted> out(obs.size());
-#pragma omp parallel for schedule(dynamic, 32)
-    for (long i = 0; i < static_cast<long>(obs.size()); ++i) out[i] = observe(prop, eop, path, obs[i], {});
+    parallel_for(static_cast<long>(obs.size()), 32, [&](long i) { out[i] = observe(prop, eop, path, obs[i], {}); });
     return out;
 }
 
@@ -250,8 +267,7 @@ OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epo
             dn3 = shifted(0.0, -DA);
         }
 
-#pragma omp parallel for schedule(dynamic, 16)
-        for (long i = 0; i < nobs; ++i) {
+        parallel_for(nobs, 16, [&](long i) {
             const Observation& o = obs[i];
             const Predicted p = observe(prop, eop, path, o, {});
             const bool optical = o.type == OPTICAL;
@@ -289,7 +305,7 @@ OdResult determine_orbit(const Propagator& prop, const EopTable& eop, double epo
             };
             if (opt.estimate_A1) column(up1, dn1, 7);
             if (opt.estimate_A3) column(up3, dn3, 8);
-        }
+        });
 
         // Outlier rejection (with recovery) once the fit is roughly there.
         res.rejected = 0;

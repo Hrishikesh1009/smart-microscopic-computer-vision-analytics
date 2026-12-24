@@ -4,7 +4,7 @@ Pick a body, then **track** it in your sky, **analyse** it, **predict** what it 
 
 ## Run it
 
-Linux, macOS or Windows with WSL (Ubuntu). On Ubuntu or WSL:
+Built and tested on Linux. On Windows, use WSL (Ubuntu); macOS is untested. On Ubuntu or WSL:
 
 ```bash
 sudo apt install g++ cmake ninja-build liberfa-dev python3-dev python3-venv

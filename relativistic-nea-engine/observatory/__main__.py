@@ -11,7 +11,7 @@ def main() -> None:
     ap.add_argument("--host", default="127.0.0.1", help="keep the default unless others on your network should use it")
     ap.add_argument("--no-browser", action="store_true")
     args = ap.parse_args()
-    print("Preparing the ephemeris (the first run downloads about 40 MB)...", flush=True)
+    print("Preparing the ephemeris (the first run downloads about 20 MB and takes a minute or so)...", flush=True)
     server = serve(args.host, args.port)
     url = f"http://127.0.0.1:{args.port}/"
     print(f"Observatory running at {url}   (Ctrl+C to stop)", flush=True)

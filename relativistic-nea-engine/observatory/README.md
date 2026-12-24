@@ -18,7 +18,7 @@ python -m observatory
 
 It opens `http://127.0.0.1:8000`. Next time, only `. .venv/bin/activate && python -m observatory` is needed. Options: `--port 8080`, `--no-browser`.
 
-It needs an internet connection. The first run downloads the ephemeris; maps, shape models and catalogue entries are downloaded when first shown and then cached in `data/`.
+It needs an internet connection. The first start downloads about 20 MB of ephemeris and Earth-orientation data and takes a minute or so; maps, shape models and catalogue entries are downloaded when first shown and then cached in `data/`.
 
 ## Choose a body
 

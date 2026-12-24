@@ -43,7 +43,13 @@ async function loadSolar(t) {
 }
 
 async function loadPath(id, info, t) {
-  const path = await get("path", { id, t: t.toFixed(3) });
+  view.pending++;
+  let path;
+  try {
+    path = await get("path", { id, t: t.toFixed(3) });
+  } finally {
+    view.pending--;
+  }
   state.pathTimes.set(id, t);
   view.setPath(id, path, info);
   return path;
@@ -66,12 +72,26 @@ function loadMoons(id) {
 let refreshing = null;
 function refreshStale() {
   if (!view.constants) return Promise.resolve();
-  if (!refreshing) refreshing = reload().finally(() => { refreshing = null; });
+  if (!refreshing) refreshing = (async () => {
+    let at;
+    do { at = state.t; await reload(); }            // again if the date was changed meanwhile
+    while (!state.playing && !state.live && state.t !== at);
+  })().finally(() => { refreshing = null; });
   return refreshing;
 }
 
+let solarLoading = null;
+function freshSolar() {
+  if (!solarLoading && Math.abs(state.t - state.solarCentre) > 180) {
+    view.pending++;
+    solarLoading = loadSolar(state.t).finally(() => { view.pending--; solarLoading = null; });
+  }
+  return solarLoading || Promise.resolve();
+}
+
 async function reload() {
-  if (Math.abs(state.t - state.solarCentre) > 180) await loadSolar(state.t);
+  await freshSolar();
+  const stale = [];
   for (const [id, e] of view.extra) {
     const period = e.path.period_d || 0;
     const around = e.path.center !== "planet:10";
@@ -79,10 +99,12 @@ async function reload() {
     // stopped on a date, fetch that date's trajectory
     const limit = !around ? 180 : state.playing ? Math.max(period * 3, 60) : period * 2;
     const covered = e.path.fine.t.length && state.t >= e.path.fine.t[0] && state.t <= e.path.fine.t.at(-1);
-    if (!covered && Math.abs(state.t - state.pathTimes.get(id)) > limit) {
-      await loadPath(id, e.info, state.t).catch(() => state.pathTimes.set(id, state.t));
-    }
+    if (!covered && Math.abs(state.t - state.pathTimes.get(id)) > limit) stale.push([id, e]);
   }
+  const renew = ([id, e]) => loadPath(id, e.info, state.t).catch(() => state.pathTimes.set(id, state.t));
+  const mine = stale.find(([id]) => id === state.id);
+  if (mine) await renew(mine);                       // the selected body first
+  await Promise.all(stale.filter(x => x !== mine).map(renew));
 }
 
 // ----------------------------------------------------------------- selection
@@ -221,10 +243,11 @@ async function showAt(cell) {
   if (cell.id && cell.id !== state.id) await select(cell.id);
   goTo(cell.t);
   if (!cell.near || !view.constants.bodies[cell.near]) return;
-  const object = state.id;
-  await refreshStale();
-  view.t = state.t;
+  const object = state.id, t = state.t;
   setMode("solar");
+  await freshSolar();                                 // planet positions for that date
+  if (state.id !== object || state.t !== t) return;   // the user has moved on
+  view.t = t;
   view.setFocus(cell.near, { distance: Math.max(cell.km * 3.2, view.drawRadius(cell.near) * 8), above: true });
   view.selected = object;
 }

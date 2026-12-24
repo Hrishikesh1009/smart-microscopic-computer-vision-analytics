@@ -20,6 +20,8 @@ It opens `http://127.0.0.1:8000`. Next time, only `. .venv/bin/activate && pytho
 
 It needs an internet connection. The first start downloads about 20 MB of ephemeris and Earth-orientation data and takes a minute or so; maps, shape models and catalogue entries are downloaded when first shown and then cached in `data/`.
 
+JPL's [fair-use policy](https://ssd-api.jpl.nasa.gov/doc/index.php) allows one API request at a time, which the app does, and asks automated clients to give contact details. To send yours with each request, start it as `NEA_CONTACT=you@example.com python -m observatory`. Nothing about you is sent unless you set it, apart from a location you enter for tracking.
+
 ## Choose a body
 
 Type in the search box, click a body in the view, or use the buttons under the search box.
@@ -69,6 +71,7 @@ A flag from the anomaly tab is a lead to check, not a discovery. Chance, a star-
 ## What is simplified
 
 - **Surface maps** exist for Mercury, Earth, the Moon, Mars and Jupiter. Other bodies are plain globes. Jupiter's clouds are as they were in December 2000, so the Great Red Spot is not at its current longitude.
+- **Saturn's rings** are drawn at their real boundary radii and cast true shadows; their colour and opacity are approximate.
 - **Shapes** are measured models only for Apophis (approximate) and Bennu. Other small bodies, including Halley, are spheres. Comet tails are not drawn.
 - **Atmosphere glow and city lights** are illustrative. The direction of sunlight is true.
 - **Planet systems** are face-on diagrams: orbit sizes and periods are measured, but orientations and appearance are not known.

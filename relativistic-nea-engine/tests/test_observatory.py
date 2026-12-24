@@ -111,3 +111,34 @@ def test_live_flyby_positions_are_accurate(observatory):
     drawn = (a[:, None] * seg["p"][i] + (b * h * 86400)[:, None] * seg["v"][i]
              + c[:, None] * seg["p"][i + 1] + (d * h * 86400)[:, None] * seg["v"][i + 1])
     assert np.linalg.norm(drawn - truth[:, :3], axis=1).max() < 5.0       # km
+
+
+def test_jpl_api_requests_take_turns(observatory, monkeypatch):
+    """JPL's fair-use policy: one API request at a time."""
+    import time
+
+    from nea_engine import ingest
+
+    running, most = [], []
+
+    class Reply:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+    def slow(*args, **kw):
+        running.append(1)
+        most.append(len(running))
+        time.sleep(0.05)
+        running.pop()
+        return Reply()
+
+    monkeypatch.setattr(ingest.requests, "request", slow)
+    threads = [threading.Thread(target=ingest.request, args=("GET", ingest.JPL_API[0] + "sbdb.api"))
+               for _ in range(5)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert max(most) == 1

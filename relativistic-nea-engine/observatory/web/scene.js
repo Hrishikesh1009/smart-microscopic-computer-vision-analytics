@@ -37,7 +37,7 @@ function planetMaterial(opts) {
     uniforms: {
       map: { value: null }, night: { value: null }, hasMap: { value: 0 }, hasNight: { value: 0 },
       colour: { value: new THREE.Color(opts.color) }, sunDir: { value: new THREE.Vector3(1, 0, 0) },
-      atmosphere: { value: new THREE.Color(opts.atmosphere || "#000000") }, bands: { value: opts.bands || 0 },
+      atmosphere: { value: new THREE.Color(opts.atmosphere || "#000000") },
       haze: { value: opts.haze || 0 },
       ringNormal: { value: new THREE.Vector3(0, 0, 1) }, centre: { value: new THREE.Vector3() },
       ringMap: { value: null }, ringInner: { value: 0 }, ringOuter: { value: 0 },
@@ -53,17 +53,13 @@ function planetMaterial(opts) {
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader: LOG_F + `
-      uniform sampler2D map, night, ringMap; uniform float hasMap, hasNight, bands, haze, ringInner, ringOuter;
+      uniform sampler2D map, night, ringMap; uniform float hasMap, hasNight, haze, ringInner, ringOuter;
       uniform vec3 colour, sunDir, atmosphere, ringNormal, centre;
       varying vec2 vUv; varying vec3 vN; varying vec3 vW;
       void main() {
         #include <logdepthbuf_fragment>
         vec3 base = colour;
         if (hasMap > 0.5) base = texture2D(map, vUv).rgb;
-        if (bands > 0.5) {
-          float lat = (vUv.y - 0.5) * 3.14159;
-          base *= 0.9 + 0.1 * sin(lat * 23.0) * sin(lat * 7.0 + 1.7);
-        }
         float mu = dot(normalize(vN), sunDir);
         float day = max(mu, 0.0);
         if (ringOuter > 0.0) {                       // shadow of the rings on the globe
@@ -176,8 +172,7 @@ function ringTexture(inner, outer) {
     const r = inner + (x + 0.5) / n * (outer - inner);
     const ring = RINGS.find(v => r >= v[0] && r < v[1]);
     if (!ring) continue;
-    const grain = 0.86 + 0.14 * Math.sin(r / 310) * Math.sin(r / 97 + 2);
-    ctx.globalAlpha = clamp(ring[2] * grain, 0, 1);
+    ctx.globalAlpha = ring[2];
     ctx.fillStyle = ring[3];
     ctx.fillRect(x, 0, 1, 2);
   }
@@ -242,6 +237,7 @@ export class View {
     this.textures = new THREE.TextureLoader();
     this.mode = "solar";
     this.options = { orbits: true, labels: true, enlarge: false };
+    this.pending = 0;             // requests for positions still on their way
     this.cam = { solar: { az: -1.9, el: 0.75, dist: 5.5 * AU }, stars: { az: -1.9, el: 0.55, dist: 18 },
       system: { az: -Math.PI / 2, el: 1.2, dist: 2e7 } };
     this.focus = "planet:10";
@@ -312,8 +308,7 @@ export class View {
     } else {
       mesh = new THREE.Mesh(this.sphere, planetMaterial({ color: info.color,
         atmosphere: id === "planet:399" ? "#35679f" : id === "planet:299" ? "#8a7a4a" : "#000000",
-        haze: id === "planet:399" ? 0.2 : 0,
-        bands: ["planet:699", "planet:799"].includes(id) ? 1 : 0 }));
+        haze: id === "planet:399" ? 0.2 : 0 }));
     }
     mesh.matrixAutoUpdate = false;
     mesh.visible = false;
@@ -522,7 +517,7 @@ export class View {
 
   // ------------------------------------------------------------- focusing
   setFocus(id, { distance, above } = {}) {
-    const from = this.position(this.focus) || [0, 0, 0];
+    const from = this.position(this.focus) || this.origin || [0, 0, 0];
     this.focus = id;
     this.selected = id;
     this.transition = { from, start: performance.now() };
@@ -714,7 +709,7 @@ export class View {
     this.camera.lookAt(0, 0, 0);
     this.camera.updateMatrixWorld();
     for (const l of this.labels.values()) l.used = false;
-    if (this.mode === "solar") this._renderSolar(t);
+    if (this.mode === "solar") { if (this._renderSolar(t) === false) return; }    // keep the last picture
     else if (this.mode === "stars") this._renderStars();
     else this._renderSystem(t);
     for (const [id, l] of this.labels) if (!l.used) this._dropLabel(id);
@@ -723,7 +718,21 @@ export class View {
 
   _renderSolar(t) {
     if (!this.solar || !this.constants) return;
-    let origin = this.position(this.focus, t) || [0, 0, 0];
+    let origin = this.position(this.focus, t);
+    if (!origin) {
+      if (this.pending) return false;          // the data for this date are on their way
+      // not covered on this date: look at its planet, or the Sun, from outside
+      const about = this.extra.get(this.focus)?.path.center;
+      const stand = about && this.position(about, t) ? about : "planet:10";
+      origin = this.position(stand, t) || [0, 0, 0];
+      const floor = 4 * this.drawRadius(stand);
+      if (this.camera.position.length() < floor) {
+        this.camera.position.setLength(floor);
+        this.camera.near = floor * 1e-5;
+        this.camera.updateProjectionMatrix();
+        this.camera.updateMatrixWorld();
+      }
+    }
     if (this.transition) {
       const k = clamp((performance.now() - this.transition.start) / 700, 0, 1), s = k * k * (3 - 2 * k);
       origin = origin.map((v, i) => this.transition.from[i] + (v - this.transition.from[i]) * s);

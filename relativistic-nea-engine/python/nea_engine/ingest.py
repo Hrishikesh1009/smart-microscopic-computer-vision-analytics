@@ -5,6 +5,7 @@ refreshed by age. Network failures fall back to a cached copy when one exists.
 """
 from __future__ import annotations
 
+import contextlib
 import csv
 import io
 import json
@@ -19,10 +20,17 @@ import requests
 
 from . import PROJECT_ROOT
 
+try:
+    import fcntl                        # not on native Windows
+except ImportError:
+    fcntl = None
+
 log = logging.getLogger("nea.ingest")
 
 DATA = Path(os.environ.get("NEA_DATA_DIR", PROJECT_ROOT / "data"))
-UA = {"User-Agent": "relativistic-nea-engine/1.0 (research client)"}
+# JPL asks automated clients for contact details; set NEA_CONTACT to send yours.
+_CONTACT = os.environ.get("NEA_CONTACT", "").strip()
+UA = {"User-Agent": "relativistic-nea-engine/1.0 (research client" + (f"; {_CONTACT}" if _CONTACT else "") + ")"}
 
 URL = {
     "de441": "https://ssd.jpl.nasa.gov/ftp/eph/planets/bsp/de441.bsp",
@@ -51,12 +59,32 @@ JD_J2000 = 2451545.0
 
 
 # ------------------------------------------------------------------ transport
+JPL_API = ("https://ssd-api.jpl.nasa.gov/", "https://ssd.jpl.nasa.gov/api/")
+_jpl_lock = threading.Lock()
+
+
+@contextlib.contextmanager
+def _turn(url: str):
+    """JPL's fair-use policy allows one API request at a time, so take turns
+    across threads and (where file locks exist) across processes."""
+    if not url.startswith(JPL_API):
+        yield
+        return
+    with _jpl_lock:
+        DATA.mkdir(parents=True, exist_ok=True)
+        with open(DATA / ".jpl.lock", "w") as handle:
+            if fcntl:
+                fcntl.flock(handle, fcntl.LOCK_EX)
+            yield
+
+
 def request(method: str, url: str, *, retries: int = 4, timeout: float = 120.0, **kw) -> requests.Response:
     headers = {**UA, **kw.pop("headers", {})}
     delay = 2.0
     for attempt in range(retries):
         try:
-            r = requests.request(method, url, headers=headers, timeout=timeout, **kw)
+            with _turn(url):
+                r = requests.request(method, url, headers=headers, timeout=timeout, **kw)
             if r.status_code < 500:
                 r.raise_for_status()
                 return r

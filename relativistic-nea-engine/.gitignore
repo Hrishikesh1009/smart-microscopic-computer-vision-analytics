@@ -1,0 +1,11 @@
+# downloaded inputs (python -m nea_engine.daemon --once rebuilds them)
+data/
+# build products
+build/
+*.so
+__pycache__/
+.pytest_cache/
+# large generated frames and meshes (viz/ scripts rebuild them)
+outputs/render/
+outputs/export/
+*.log

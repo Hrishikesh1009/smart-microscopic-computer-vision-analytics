@@ -1,0 +1,83 @@
+{
+ "Bennu": {
+  "A2_equivalent": -4.4263982639383825e-14,
+  "dadt_m_per_yr": -276.4719738930772,
+  "obliquity_deg": 177.5411051469817,
+  "yorp_deg_per_day2": -6.901070860262909e-07,
+  "surface_T_range_K": [
+   38.82626536359756,
+   383.3271048439923
+  ],
+  "max_energy_imbalance": 0.00037008028741718663,
+  "facets": 12288,
+  "inputs": {
+   "diameter_km": 0.4848,
+   "density": 1191.5,
+   "thermal_inertia": 350.0,
+   "bond_albedo": 0.017,
+   "period_h": 4.296061,
+   "self_heating": false
+  },
+  "published": {
+   "dadt_m_per_yr": -284.6,
+   "source": "Farnocchia et al. 2021, Icarus 369, 114594",
+   "yorp_deg_per_day2": 3.63e-06,
+   "yorp_source": "Hergenrother et al. 2019, Nat. Commun. 10, 1291"
+  },
+  "drift_difference_percent": -2.8559473320178608,
+  "A2_from_orbit_fit": -4.5259217075575737e-14,
+  "surrogate": {
+   "orbits": 6,
+   "dadt_m_per_yr_table": -274.5324205245198,
+   "dadt_m_per_yr_A2": -274.3722753359268
+  }
+ },
+ "Apophis": {
+  "A2_equivalent": -2.763210647360625e-14,
+  "dadt_m_per_yr": -189.7243095112019,
+  "obliquity_deg": 177.49350028477457,
+  "yorp_deg_per_day2": -4.6217061820509894e-05,
+  "surface_T_range_K": [
+   140.64416029753107,
+   427.038953110595
+  ],
+  "max_energy_imbalance": 0.00035356996318316824,
+  "facets": 1760,
+  "inputs": {
+   "diameter_km": 0.34,
+   "density": 2400.0,
+   "thermal_inertia": 600.0,
+   "bond_albedo": 0.13,
+   "period_h": 27.38,
+   "self_heating": true
+  },
+  "published": {
+   "dadt_m_per_yr": -199.0,
+   "source": "Perez-Hernandez & Benet 2022, Commun. Earth Environ. 3, 10"
+  },
+  "drift_difference_percent": -4.661150999396025,
+  "A2_from_orbit_fit": -2.9342423744117646e-14,
+  "surrogate": {
+   "orbits": 6,
+   "dadt_m_per_yr_table": -184.7214255060145,
+   "dadt_m_per_yr_A2": -183.97548369152832
+  },
+  "thermal_inertia_sensitivity": [
+   {
+    "thermal_inertia": 100.0,
+    "A2_au_d2": -1.2966513158245164e-14,
+    "dadt_m_per_yr": -89.02913088972296
+   },
+   {
+    "thermal_inertia": 300.0,
+    "A2_au_d2": -2.336483369585517e-14,
+    "dadt_m_per_yr": -160.42484297346894
+   },
+   {
+    "thermal_inertia": 600.0,
+    "A2_au_d2": -2.763277279149904e-14,
+    "dadt_m_per_yr": -189.72885892118177
+   }
+  ]
+ }
+}

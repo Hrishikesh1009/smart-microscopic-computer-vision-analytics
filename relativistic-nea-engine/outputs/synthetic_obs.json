@@ -1,0 +1,54 @@
+{
+ "data": "DAMIT asteroid 2509 lightcurve export (CC BY 4.0)",
+ "laws": {
+  "hapke": {
+   "points": 976,
+   "observed_rms_scatter_mag": 0.5524030172117435,
+   "one_scale": {
+    "rms_mag": 0.09906416141017159,
+    "median_abs_mag": 0.051826200762303376,
+    "outliers": 33,
+    "rms_all_points_mag": 0.1462699828042869
+   },
+   "zero_point_per_night": {
+    "rms_all_points_mag": 0.08677344302493614,
+    "median_abs_mag": 0.021470673376092764
+   }
+  },
+  "lommel_seeliger": {
+   "points": 976,
+   "observed_rms_scatter_mag": 0.5524030172117435,
+   "one_scale": {
+    "rms_mag": 0.31865441375195874,
+    "median_abs_mag": 0.22165185407047683,
+    "outliers": 2,
+    "rms_all_points_mag": 0.32576217416452424
+   },
+   "zero_point_per_night": {
+    "rms_all_points_mag": 0.08861810949278749,
+    "median_abs_mag": 0.02739432951444809
+   }
+  }
+ },
+ "ray_tracing_changes_convex_model_by_percent": 1.5853422608014256e-05,
+ "radar": [
+  {
+   "utc": "2029-04-13T12:00:00",
+   "distance_km": 225265.8730971341,
+   "bandwidth_hz": 1.9750000000000019,
+   "range_extent_m": 483.4153385249994
+  },
+  {
+   "utc": "2029-04-13T20:00:00",
+   "distance_km": 56773.19820056433,
+   "bandwidth_hz": 2.1749999999999923,
+   "range_extent_m": 562.1108587499994
+  },
+  {
+   "utc": "2029-04-14T06:00:00",
+   "distance_km": 191940.99988543068,
+   "bandwidth_hz": 2.274999999999992,
+   "range_extent_m": 475.9205270749995
+  }
+ ]
+}

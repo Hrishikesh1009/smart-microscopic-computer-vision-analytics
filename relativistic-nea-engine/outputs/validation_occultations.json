@@ -1,0 +1,205 @@
+[
+ {
+  "observed_utc": "2021-03-07T05:55:57.56Z",
+  "predictions": {
+   "fit": {
+    "found": true,
+    "time_error_s": -0.15413380325802087,
+    "cross_track_m": 1829.975564802581,
+    "total_offset_m": 1959.688333887884,
+    "shadow_speed_km_s": 4.548768321414293,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null,
+    "orbit_sigma_m": 759.1248374432865
+   },
+   "jpl": {
+    "found": true,
+    "time_error_s": 0.04769924175718509,
+    "cross_track_m": 243.19112031077157,
+    "total_offset_m": 325.91279870792204,
+    "shadow_speed_km_s": 4.548770035723931,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null
+   }
+  },
+  "star": {
+   "source_id": "5746104876938414592",
+   "g_mag": 8.406983,
+   "ruwe": 0.0
+  }
+ },
+ {
+  "observed_utc": "2021-03-22T05:11:35.95Z",
+  "predictions": {
+   "fit": {
+    "found": true,
+    "time_error_s": -0.45745526856218605,
+    "cross_track_m": 1931.0183825930983,
+    "total_offset_m": 2481.5417173929577,
+    "shadow_speed_km_s": 3.4070973993814926,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null,
+    "orbit_sigma_m": 801.4119658307472
+   },
+   "jpl": {
+    "found": true,
+    "time_error_s": -0.043847818099389785,
+    "cross_track_m": 66.5072717673411,
+    "total_offset_m": 163.52890899584617,
+    "shadow_speed_km_s": 3.407096123218537,
+    "chord_crosses_shape": true,
+    "predicted_duration_s": 0.100042954309897
+   }
+  },
+  "star": {
+   "source_id": "3092630959997863296",
+   "g_mag": 9.9828415,
+   "ruwe": 0.98290485
+  }
+ },
+ {
+  "observed_utc": "2021-04-04T05:25:56.75Z",
+  "predictions": {
+   "fit": {
+    "found": true,
+    "time_error_s": -0.8617593797202674,
+    "cross_track_m": 1792.3858157005761,
+    "total_offset_m": 2721.070223047567,
+    "shadow_speed_km_s": 2.3757605480229804,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null,
+    "orbit_sigma_m": 830.6841206954476
+   },
+   "jpl": {
+    "found": true,
+    "time_error_s": -0.06638368863013352,
+    "cross_track_m": 33.454796820650564,
+    "total_offset_m": 161.22102056842533,
+    "shadow_speed_km_s": 2.375760473247848,
+    "chord_crosses_shape": true,
+    "predicted_duration_s": 0.11726808970356145
+   }
+  },
+  "star": {
+   "source_id": "650172153566702208",
+   "g_mag": 11.029931,
+   "ruwe": 0.98471105
+  }
+ },
+ {
+  "observed_utc": "2021-04-10T10:04:21.73Z",
+  "predictions": {
+   "fit": {
+    "found": true,
+    "time_error_s": -1.1249637784438904,
+    "cross_track_m": 1680.9507400604,
+    "total_offset_m": 2857.9984002486967,
+    "shadow_speed_km_s": 2.054641913000137,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null,
+    "orbit_sigma_m": 844.5455970653489
+   },
+   "jpl": {
+    "found": true,
+    "time_error_s": -0.09600777967916928,
+    "cross_track_m": 36.13580937867404,
+    "total_offset_m": 200.54412285018364,
+    "shadow_speed_km_s": 2.054642083523222,
+    "chord_crosses_shape": true,
+    "predicted_duration_s": 0.1544123959196834
+   }
+  },
+  "star": {
+   "source_id": "654927678794416000",
+   "g_mag": 12.566335,
+   "ruwe": 1.0171455
+  }
+ },
+ {
+  "observed_utc": "2021-04-11T04:25:00.31Z",
+  "predictions": {
+   "fit": {
+    "found": true,
+    "time_error_s": -1.1327400656268873,
+    "cross_track_m": 1649.1605031766921,
+    "total_offset_m": 2823.4854894047944,
+    "shadow_speed_km_s": 2.0232341714609916,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null,
+    "orbit_sigma_m": 846.2261963544925
+   },
+   "jpl": {
+    "found": true,
+    "time_error_s": -0.0757165797500684,
+    "cross_track_m": 53.723726400952614,
+    "total_offset_m": 162.33958282523446,
+    "shadow_speed_km_s": 2.023234114937631,
+    "chord_crosses_shape": true,
+    "predicted_duration_s": 0.13548326621407508
+   }
+  },
+  "star": {
+   "source_id": "655136482924614144",
+   "g_mag": 10.115189,
+   "ruwe": 0.9772466
+  }
+ },
+ {
+  "observed_utc": "2021-05-06T03:00:45.36Z",
+  "predictions": {
+   "fit": {
+    "found": true,
+    "time_error_s": -0.8604019662210924,
+    "cross_track_m": 2350.0435021017897,
+    "total_offset_m": 2856.488779015688,
+    "shadow_speed_km_s": 1.8872922267381385,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null,
+    "orbit_sigma_m": 898.1179005035486
+   },
+   "jpl": {
+    "found": true,
+    "time_error_s": -0.08836767672075432,
+    "cross_track_m": 178.10749411633608,
+    "total_offset_m": 244.0008591452656,
+    "shadow_speed_km_s": 1.887293219149164,
+    "chord_crosses_shape": true,
+    "predicted_duration_s": 0.02421200263775486
+   }
+  },
+  "star": {
+   "source_id": "681575923641521536",
+   "g_mag": 11.581725,
+   "ruwe": 1.1169957
+  }
+ },
+ {
+  "observed_utc": "2022-04-09T08:41:13.94Z",
+  "predictions": {
+   "fit": {
+    "found": true,
+    "time_error_s": 0.03291086316544558,
+    "cross_track_m": 2490.9826806368947,
+    "total_offset_m": 2601.541482177686,
+    "shadow_speed_km_s": 22.799427267466925,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null,
+    "orbit_sigma_m": 903.2132698507937
+   },
+   "jpl": {
+    "found": true,
+    "time_error_s": -0.014705195395422196,
+    "cross_track_m": 256.5493662013911,
+    "total_offset_m": 422.1653525682273,
+    "shadow_speed_km_s": 22.79942855228507,
+    "chord_crosses_shape": false,
+    "predicted_duration_s": null
+   }
+  },
+  "star": {
+   "source_id": "6885291694608222592",
+   "g_mag": 8.484173,
+   "ruwe": 1.0043674
+  }
+ }
+]

@@ -1,0 +1,96 @@
+{
+ "flyby_2029_spin": {
+  "model_check": {
+   "p_phi_h": 27.355980283005504,
+   "published_p_phi_h": 27.3743,
+   "p_psi_h": 265.23712418847435,
+   "published_p_psi_h_not_fitted": 262.168
+  },
+  "closest_approach": {
+   "utc": "2029-04-13T21:44:50.82Z",
+   "geocentric_km": 38011.43933762646
+  },
+  "nominal_phase": {
+   "p_phi_before_h": 27.417308593432548,
+   "p_phi_after_h": 23.727858294583683,
+   "p_psi_before_h": 271.1369520578659,
+   "p_psi_after_h": 238.26916517628763,
+   "momentum_change_percent": 15.653396856295965,
+   "momentum_tilt_deg": 1.6607751361751244,
+   "pole_after_icrf": [
+    -0.016225577575284714,
+    0.329044024373064,
+    -0.9441751747725243
+   ]
+  },
+  "ensemble_5_50_95": {
+   "samples": 200,
+   "p_phi_after_h": [
+    16.777982153374793,
+    25.845814499325577,
+    45.824939630661966
+   ],
+   "momentum_change_percent": [
+    -41.14976463183227,
+    5.69805494949347,
+    62.09924200876431
+   ],
+   "momentum_tilt_deg": [
+    1.6676773986407154,
+    8.866542094518405,
+    23.839349234098233
+   ]
+  }
+ },
+ "yarkovsky_feedback": {
+  "pre_flyby_spin": {
+   "A2_au_d2": -2.7758920960826545e-14,
+   "dadt_m_per_yr": -174.13588966875372,
+   "obliquity_deg": 177.93867915601672
+  },
+  "post_flyby_spin": {
+   "A2_au_d2": -2.7619114976494534e-14,
+   "dadt_m_per_yr": -173.25886568439114,
+   "obliquity_deg": 177.15464555690076
+  }
+ },
+ "entry": {
+  "chelyabinsk_2013": {
+   "entry_energy_Mt": 0.5884065125935711,
+   "deposited_in_air_Mt": 0.588406113343762,
+   "airburst": true,
+   "peak_deposition_alt_km": 30.1247856000308,
+   "ground_velocity_km_s": 0.0,
+   "blast_energy_Mt": 0.588406113343762,
+   "radius_km": {
+    "1 kPa": 137.3334258980316,
+    "4 kPa": 18.786847547050478,
+    "20 kPa": 0.0
+   },
+   "strewn_field_km": {
+    "centre_downrange": 271.054052448938,
+    "semi_major": 30.8583291312043,
+    "semi_minor": 0.18836802882789033
+   },
+   "observed": {
+    "energy_Mt": "0.44-0.59",
+    "peak_brightness_alt_km": 29.7,
+    "overpressure_40km_kPa": 3.2,
+    "model_overpressure_40km_kPa": 2.8209901630468
+   }
+  },
+  "hypothetical_apophis_size_impact": {
+   "entry_energy_Mt": 940.372402917418,
+   "deposited_in_air_Mt": 90.3262137888804,
+   "airburst": false,
+   "peak_deposition_alt_km": 0.0,
+   "ground_velocity_km_s": 12.341129163183258,
+   "blast_energy_Mt": 850.0461891285375,
+   "radius_km": {
+    "1 kPa": 1589.410878294811,
+    "4 kPa": 401.3448022568879,
+    "20 kPa": 94.62333719715973
+   }
+  }
+ }
+}

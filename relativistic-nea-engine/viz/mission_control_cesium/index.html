@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NEA Mission Control</title>
+  <script>window.CESIUM_BASE_URL = "https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/";</script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css" integrity="sha384-ghEeMdcWWzRv/BPeUcX835vcKDGrxvROXisl/Btpv3GeekBUXTSPVcFJpI1Tcrgp" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js" integrity="sha384-5oazsHA45lZs9jgvxUv40qbMATfjwmtR/wQePfqDAeIDIhGmSK2V0gpRoCpZVBzJ" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>NEA Mission Control</h1>
+    <nav role="tablist" aria-label="Views">
+      <button role="tab" data-view="trajectory" aria-selected="true">2029 flyby</button>
+      <button role="tab" data-view="keyholes" aria-selected="false">B-plane keyholes</button>
+      <button role="tab" data-view="occultations" aria-selected="false">Occultation corridors</button>
+      <button role="tab" data-view="residuals" aria-selected="false">O−C residuals</button>
+    </nav>
+    <span id="status" class="muted" aria-live="polite">loading…</span>
+  </header>
+
+  <main>
+    <section id="stage">
+      <div id="globe"></div>
+
+      <div id="keyholes" class="panel" hidden>
+        <div class="toolbar">
+          <span>Scroll to zoom, drag to pan.</span>
+          <button id="kh-reset">Whole encounter</button>
+          <span id="kh-jump"></span>
+        </div>
+        <canvas id="kh-canvas" aria-label="B-plane map of the 2029 encounter"></canvas>
+        <div class="legend">
+          <span><i class="dot s1"></i>virtual asteroids along the line of variations</span>
+          <span><i class="bar s2"></i>impact keyhole (labelled with the return year)</span>
+          <span><i class="ring"></i>Earth capture radius</span>
+        </div>
+      </div>
+
+      <div id="residuals" class="panel" hidden>
+        <div class="toolbar"><span id="oc-summary"></span></div>
+        <h2>Right ascension, Δα cos δ (arcsec)</h2>
+        <canvas id="oc-ra" aria-label="Right ascension residuals against date"></canvas>
+        <h2>Declination, Δδ (arcsec)</h2>
+        <canvas id="oc-dec" aria-label="Declination residuals against date"></canvas>
+        <div class="legend">
+          <span><i class="dot s1"></i>used in the fit</span>
+          <span><i class="cross">×</i>rejected as an outlier</span>
+        </div>
+      </div>
+    </section>
+
+    <aside id="side" aria-live="polite"></aside>
+  </main>
+  <div id="tooltip" role="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

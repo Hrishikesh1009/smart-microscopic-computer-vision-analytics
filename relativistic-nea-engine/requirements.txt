@@ -1,0 +1,17 @@
+numpy>=2.0
+scipy>=1.14
+matplotlib>=3.9
+h5py>=3.11
+vtk>=9.3
+pybind11>=2.13
+pyerfa>=2.0
+astropy>=6.1
+jplephem>=2.22
+spiceypy>=6.0
+requests>=2.32
+pillow>=10.0
+cartopy>=0.23
+shapely>=2.0
+pytest>=8.0
+# rendering (section 10): either a Blender 4.x/5.x install on PATH, or the "bpy"
+# wheel in a separate environment with the matching Python version.

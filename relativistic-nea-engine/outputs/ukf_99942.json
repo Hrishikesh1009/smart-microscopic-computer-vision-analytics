@@ -1,0 +1,447 @@
+{
+ "target": "99942",
+ "estimator": "unscented Kalman filter, epoch state",
+ "epoch_tdb_days": 7670.5,
+ "observations": 9569,
+ "batches": 26,
+ "passes": 2,
+ "state": [
+  -0.4165050135108814,
+  0.9124859996758065,
+  0.329277073904226,
+  -0.015082364076204974,
+  -0.0037189326827899234,
+  -0.0017639617972352868
+ ],
+ "A2": -2.933758634757708e-14,
+ "A2_sigma": 2.0069402557159227e-16,
+ "A2_jpl": -2.901766637153165e-14,
+ "position_vs_jpl_m": 1080.6863584804241,
+ "position_sigma_m": 758.73196441292,
+ "optical_rms_arcsec_inliers": 0.604978645248905,
+ "optical_fraction_within_3_arcsec": 0.9928563924782015,
+ "history": [
+  {
+   "pass": 1,
+   "batch_from": "2020-10-31T04:11:15.072Z",
+   "measurements": 1252,
+   "accepted": 1252,
+   "position_vs_jpl_m": 349209.865539581,
+   "position_sigma_m": 400681.343041326
+  },
+  {
+   "pass": 1,
+   "batch_from": "2021-02-10T21:27:38.016Z",
+   "measurements": 1252,
+   "accepted": 1250,
+   "position_vs_jpl_m": 370748.4343972573,
+   "position_sigma_m": 349400.85347102105
+  },
+  {
+   "pass": 1,
+   "batch_from": "2021-02-20T11:14:05.889Z",
+   "measurements": 1252,
+   "accepted": 1252,
+   "position_vs_jpl_m": 150282.5749666961,
+   "position_sigma_m": 274606.1299119396
+  },
+  {
+   "pass": 1,
+   "batch_from": "2021-02-27T16:04:05.609Z",
+   "measurements": 1251,
+   "accepted": 1251,
+   "position_vs_jpl_m": 251745.61557446318,
+   "position_sigma_m": 186786.8276710052
+  },
+  {
+   "pass": 1,
+   "batch_from": "2021-03-03T08:04:05.449Z",
+   "measurements": 1251,
+   "accepted": 1248,
+   "position_vs_jpl_m": 45106.85359800861,
+   "position_sigma_m": 20472.211030173716
+  },
+  {
+   "pass": 1,
+   "batch_from": "2021-03-05T18:55:33.312Z",
+   "measurements": 1249,
+   "accepted": 1247,
+   "position_vs_jpl_m": 21621.905417924383,
+   "position_sigma_m": 8101.840884210804
+  },
+  {
+   "pass": 1,
+   "batch_from": "2021-03-09T20:44:41.568Z",
+   "measurements": 1249,
+   "accepted": 1248,
+   "position_vs_jpl_m": 11253.162964088726,
+   "position_sigma_m": 4675.356005560827
+  },
+  {
+   "pass": 1,
+   "batch_from": "2021-03-19T16:29:36.672Z",
+   "measurements": 1250,
+   "accepted": 1249,
+   "position_vs_jpl_m": 3033.928860657602,
+   "position_sigma_m": 3167.9962458847963
+  },
+  {
+   "pass": 1,
+   "batch_from": "2020-06-08T04:03:43.200Z",
+   "measurements": 6,
+   "accepted": 6,
+   "position_vs_jpl_m": 3069.5721365945424,
+   "position_sigma_m": 3167.609765886343
+  },
+  {
+   "pass": 1,
+   "batch_from": "2020-01-08T18:41:42.749Z",
+   "measurements": 100,
+   "accepted": 98,
+   "position_vs_jpl_m": 3660.4180316976363,
+   "position_sigma_m": 3140.0979924360886
+  },
+  {
+   "pass": 1,
+   "batch_from": "2019-02-04T20:37:00.883Z",
+   "measurements": 4,
+   "accepted": 4,
+   "position_vs_jpl_m": 3671.0619992107904,
+   "position_sigma_m": 3138.932814869268
+  },
+  {
+   "pass": 1,
+   "batch_from": "2015-01-03T05:37:07.104Z",
+   "measurements": 12,
+   "accepted": 12,
+   "position_vs_jpl_m": 3523.758131907352,
+   "position_sigma_m": 3127.429883561279
+  },
+  {
+   "pass": 1,
+   "batch_from": "2014-01-13T08:00:25.632Z",
+   "measurements": 14,
+   "accepted": 14,
+   "position_vs_jpl_m": 2170.3753132716497,
+   "position_sigma_m": 2984.252921606638
+  },
+  {
+   "pass": 1,
+   "batch_from": "2013-02-11T20:23:00.384Z",
+   "measurements": 1168,
+   "accepted": 1168,
+   "position_vs_jpl_m": 2281.3264581964554,
+   "position_sigma_m": 2299.809476292828
+  },
+  {
+   "pass": 1,
+   "batch_from": "2013-02-02T22:02:32.352Z",
+   "measurements": 1178,
+   "accepted": 1178,
+   "position_vs_jpl_m": 2207.7706186001715,
+   "position_sigma_m": 2277.8827201939093
+  },
+  {
+   "pass": 1,
+   "batch_from": "2013-01-19T20:56:22.272Z",
+   "measurements": 1178,
+   "accepted": 1178,
+   "position_vs_jpl_m": 2139.568810575228,
+   "position_sigma_m": 2242.2578857981075
+  },
+  {
+   "pass": 1,
+   "batch_from": "2013-01-11T01:27:13.248Z",
+   "measurements": 1171,
+   "accepted": 1171,
+   "position_vs_jpl_m": 2198.002588947355,
+   "position_sigma_m": 2140.277675454334
+  },
+  {
+   "pass": 1,
+   "batch_from": "2012-12-03T01:22:55.776Z",
+   "measurements": 1160,
+   "accepted": 1160,
+   "position_vs_jpl_m": 1777.1415625770253,
+   "position_sigma_m": 1447.2547888873014
+  },
+  {
+   "pass": 1,
+   "batch_from": "2011-12-17T19:42:14.400Z",
+   "measurements": 84,
+   "accepted": 84,
+   "position_vs_jpl_m": 1723.4542289194003,
+   "position_sigma_m": 1446.7662083448165
+  },
+  {
+   "pass": 1,
+   "batch_from": "2011-05-30T05:56:53.376Z",
+   "measurements": 48,
+   "accepted": 48,
+   "position_vs_jpl_m": 1743.7469761714171,
+   "position_sigma_m": 1445.3324959396004
+  },
+  {
+   "pass": 1,
+   "batch_from": "2011-03-04T19:35:24.000Z",
+   "measurements": 146,
+   "accepted": 146,
+   "position_vs_jpl_m": 1762.2716669724323,
+   "position_sigma_m": 1445.0285075495133
+  },
+  {
+   "pass": 1,
+   "batch_from": "2007-12-13T15:51:25.603Z",
+   "measurements": 50,
+   "accepted": 50,
+   "position_vs_jpl_m": 1758.4299065766143,
+   "position_sigma_m": 1415.9487864797488
+  },
+  {
+   "pass": 1,
+   "batch_from": "2005-01-24T01:38:41.856Z",
+   "measurements": 1365,
+   "accepted": 1365,
+   "position_vs_jpl_m": 1136.1439758549448,
+   "position_sigma_m": 760.8054582089305
+  },
+  {
+   "pass": 1,
+   "batch_from": "2004-12-18T10:09:22.752Z",
+   "measurements": 1374,
+   "accepted": 1374,
+   "position_vs_jpl_m": 1080.0415517832905,
+   "position_sigma_m": 758.7315384430229
+  },
+  {
+   "pass": 1,
+   "batch_from": "2004-06-19T04:05:00.960Z",
+   "measurements": 12,
+   "accepted": 12,
+   "position_vs_jpl_m": 1080.122176440309,
+   "position_sigma_m": 758.7310715421232
+  },
+  {
+   "pass": 1,
+   "batch_from": "2004-03-15T02:35:21.696Z",
+   "measurements": 12,
+   "accepted": 12,
+   "position_vs_jpl_m": 1080.4289331871475,
+   "position_sigma_m": 758.7309608815917
+  },
+  {
+   "pass": 2,
+   "batch_from": "2020-10-31T04:11:15.072Z",
+   "measurements": 1252,
+   "accepted": 1252,
+   "position_vs_jpl_m": 309609.709685947,
+   "position_sigma_m": 400706.1346815896
+  },
+  {
+   "pass": 2,
+   "batch_from": "2021-02-10T21:27:38.016Z",
+   "measurements": 1252,
+   "accepted": 1250,
+   "position_vs_jpl_m": 341255.62833058054,
+   "position_sigma_m": 349248.70564875053
+  },
+  {
+   "pass": 2,
+   "batch_from": "2021-02-20T11:14:05.889Z",
+   "measurements": 1252,
+   "accepted": 1252,
+   "position_vs_jpl_m": 131986.44690872636,
+   "position_sigma_m": 274491.57201056514
+  },
+  {
+   "pass": 2,
+   "batch_from": "2021-02-27T16:04:05.609Z",
+   "measurements": 1251,
+   "accepted": 1251,
+   "position_vs_jpl_m": 243246.09237898022,
+   "position_sigma_m": 186748.94359699756
+  },
+  {
+   "pass": 2,
+   "batch_from": "2021-03-03T08:04:05.449Z",
+   "measurements": 1251,
+   "accepted": 1248,
+   "position_vs_jpl_m": 45208.25407131116,
+   "position_sigma_m": 20472.812945556463
+  },
+  {
+   "pass": 2,
+   "batch_from": "2021-03-05T18:55:33.312Z",
+   "measurements": 1249,
+   "accepted": 1247,
+   "position_vs_jpl_m": 21627.197203224157,
+   "position_sigma_m": 8101.835536256539
+  },
+  {
+   "pass": 2,
+   "batch_from": "2021-03-09T20:44:41.568Z",
+   "measurements": 1249,
+   "accepted": 1248,
+   "position_vs_jpl_m": 11246.244289691054,
+   "position_sigma_m": 4675.363209087214
+  },
+  {
+   "pass": 2,
+   "batch_from": "2021-03-19T16:29:36.672Z",
+   "measurements": 1250,
+   "accepted": 1249,
+   "position_vs_jpl_m": 3023.602191338763,
+   "position_sigma_m": 3168.022972512048
+  },
+  {
+   "pass": 2,
+   "batch_from": "2020-06-08T04:03:43.200Z",
+   "measurements": 6,
+   "accepted": 6,
+   "position_vs_jpl_m": 3059.371746764276,
+   "position_sigma_m": 3167.636483571005
+  },
+  {
+   "pass": 2,
+   "batch_from": "2020-01-08T18:41:42.749Z",
+   "measurements": 100,
+   "accepted": 98,
+   "position_vs_jpl_m": 3655.970966633799,
+   "position_sigma_m": 3140.123076760672
+  },
+  {
+   "pass": 2,
+   "batch_from": "2019-02-04T20:37:00.883Z",
+   "measurements": 4,
+   "accepted": 4,
+   "position_vs_jpl_m": 3667.0508176514,
+   "position_sigma_m": 3138.9578404889876
+  },
+  {
+   "pass": 2,
+   "batch_from": "2015-01-03T05:37:07.104Z",
+   "measurements": 12,
+   "accepted": 12,
+   "position_vs_jpl_m": 3531.905010314789,
+   "position_sigma_m": 3127.454497090799
+  },
+  {
+   "pass": 2,
+   "batch_from": "2014-01-13T08:00:25.632Z",
+   "measurements": 14,
+   "accepted": 14,
+   "position_vs_jpl_m": 2313.384615820795,
+   "position_sigma_m": 2984.273434647167
+  },
+  {
+   "pass": 2,
+   "batch_from": "2013-02-11T20:23:00.384Z",
+   "measurements": 1168,
+   "accepted": 1168,
+   "position_vs_jpl_m": 2270.970746322759,
+   "position_sigma_m": 2299.819127339915
+  },
+  {
+   "pass": 2,
+   "batch_from": "2013-02-02T22:02:32.352Z",
+   "measurements": 1178,
+   "accepted": 1178,
+   "position_vs_jpl_m": 2189.763158388245,
+   "position_sigma_m": 2277.8923275041057
+  },
+  {
+   "pass": 2,
+   "batch_from": "2013-01-19T20:56:22.272Z",
+   "measurements": 1178,
+   "accepted": 1178,
+   "position_vs_jpl_m": 2113.012874848733,
+   "position_sigma_m": 2242.2672794970576
+  },
+  {
+   "pass": 2,
+   "batch_from": "2013-01-11T01:27:13.248Z",
+   "measurements": 1171,
+   "accepted": 1171,
+   "position_vs_jpl_m": 2147.813638144565,
+   "position_sigma_m": 2140.2800465505443
+  },
+  {
+   "pass": 2,
+   "batch_from": "2012-12-03T01:22:55.776Z",
+   "measurements": 1160,
+   "accepted": 1160,
+   "position_vs_jpl_m": 1747.6114520578274,
+   "position_sigma_m": 1447.2524937600529
+  },
+  {
+   "pass": 2,
+   "batch_from": "2011-12-17T19:42:14.400Z",
+   "measurements": 84,
+   "accepted": 84,
+   "position_vs_jpl_m": 1694.5270941591448,
+   "position_sigma_m": 1446.7639185207072
+  },
+  {
+   "pass": 2,
+   "batch_from": "2011-05-30T05:56:53.376Z",
+   "measurements": 48,
+   "accepted": 48,
+   "position_vs_jpl_m": 1714.7412871469023,
+   "position_sigma_m": 1445.3302167775346
+  },
+  {
+   "pass": 2,
+   "batch_from": "2011-03-04T19:35:24.000Z",
+   "measurements": 146,
+   "accepted": 146,
+   "position_vs_jpl_m": 1733.103266773285,
+   "position_sigma_m": 1445.026231207004
+  },
+  {
+   "pass": 2,
+   "batch_from": "2007-12-13T15:51:25.603Z",
+   "measurements": 50,
+   "accepted": 50,
+   "position_vs_jpl_m": 1730.8782016816297,
+   "position_sigma_m": 1415.9467182786143
+  },
+  {
+   "pass": 2,
+   "batch_from": "2005-01-24T01:38:41.856Z",
+   "measurements": 1365,
+   "accepted": 1365,
+   "position_vs_jpl_m": 1136.3912336786698,
+   "position_sigma_m": 760.8064665038149
+  },
+  {
+   "pass": 2,
+   "batch_from": "2004-12-18T10:09:22.752Z",
+   "measurements": 1374,
+   "accepted": 1374,
+   "position_vs_jpl_m": 1080.2990051010602,
+   "position_sigma_m": 758.7325419727273
+  },
+  {
+   "pass": 2,
+   "batch_from": "2004-06-19T04:05:00.960Z",
+   "measurements": 12,
+   "accepted": 12,
+   "position_vs_jpl_m": 1080.379629284842,
+   "position_sigma_m": 758.7320750736437
+  },
+  {
+   "pass": 2,
+   "batch_from": "2004-03-15T02:35:21.696Z",
+   "measurements": 12,
+   "accepted": 12,
+   "position_vs_jpl_m": 1080.6863584804241,
+   "position_sigma_m": 758.73196441292
+  }
+ ],
+ "least_squares": {
+  "position_vs_jpl_m": 1310.0331987044901,
+  "position_sigma_m": 778.5140045802746,
+  "A2": -2.9342423744117646e-14,
+  "A2_sigma": 2.030775944426487e-16
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "clones": 100000,
+ "half_width_km": 4000.0,
+ "t_end": "2037-01-01",
+ "wall_s": 382.2492871284485,
+ "gpu": false,
+ "nominal": {
+  "xi_km": 9474.95055602503,
+  "zeta_km": 47362.407515159626,
+  "sigma_zeta_m": 634.054168542043
+ },
+ "clone_spacing_m": 80.00080000800008,
+ "impacts_2029": 0,
+ "impact_keyhole_clones": 8,
+ "keyholes": [
+  {
+   "sigma": -1956.0511766303225,
+   "zeta_km": 46122.16577832773,
+   "zeta_offset_km": -1240.241736831893,
+   "sigmas_from_nominal": 1956.0511766303225,
+   "xi_km": 9471.269768675607,
+   "return_utc": "2036-04-13T08:52:56Z",
+   "min_distance_km": 2092.8576654631415,
+   "impact": true,
+   "period_after_2029_yr": 1.1673509199008736,
+   "resolution_m": 5.0,
+   "width_m": 618.7485289192409,
+   "zeta_edges_km": [
+    46121.853278500814,
+    46122.47202702973
+   ]
+  }
+ ]
+}

@@ -189,7 +189,7 @@ def shadow_offset(orbit: Orbit, t: np.ndarray, obs: np.ndarray, s: np.ndarray):
 
 
 def find_events(orbit: Orbit, stars: list[dict], t_grid: np.ndarray, u_track: np.ndarray, dist: np.ndarray,
-                log=print) -> list[dict]:
+                log=print, reach_km: float = 6500.0) -> list[dict]:
     """Geocentric closest approaches whose shadow axis can touch the Earth."""
     events = []
     if not stars:
@@ -213,12 +213,12 @@ def find_events(orbit: Orbit, stars: list[dict], t_grid: np.ndarray, u_track: np
         for group in np.split(idx, np.flatnonzero(np.diff(idx) > 1) + 1):
             best = group[np.argmin(miss[group])]
             t = t_grid[best] + frac[best] * (t_grid[best + 1] - t_grid[best])
-            events.extend(refine_event(orbit, stars[k], t, t_grid[1] - t_grid[0]))
+            events.extend(refine_event(orbit, stars[k], t, t_grid[1] - t_grid[0], reach_km))
     log(f"  {len(events)} events with the shadow axis within one Earth radius")
     return sorted(events, key=lambda e: e["t"])
 
 
-def refine_event(orbit: Orbit, star: dict, t: float, window: float) -> list[dict]:
+def refine_event(orbit: Orbit, star: dict, t: float, window: float, reach_km: float = 6500.0) -> list[dict]:
     """Time of closest approach of the shadow axis to the geocentre."""
     for _ in range(6):
         ts = np.array([t - 1e-4, t, t + 1e-4])
@@ -234,7 +234,7 @@ def refine_event(orbit: Orbit, star: dict, t: float, window: float) -> list[dict
     s = star_directions([star], t, re[0])[0]
     off, L = shadow_offset(orbit, np.array([t]), re, s[None, :])
     miss_km = float(np.linalg.norm(off[0]) * AU_KM)
-    if L[0] <= 0 or miss_km > 6500.0 or not np.isfinite(miss_km):
+    if L[0] <= 0 or miss_km > reach_km or not np.isfinite(miss_km):
         return []
     return [{"t": float(t), "star": star, "s": s, "miss_km": miss_km, "distance_au": float(L[0]),
              "speed_km_s": float(np.linalg.norm(rate) * AU_KM / 86400.0)}]
@@ -294,10 +294,14 @@ def _intersect(plane_km: np.ndarray, s: np.ndarray, mats: np.ndarray):
 class Silhouette:
     """Projected outline of the shape model on the fundamental plane (km)."""
 
-    def __init__(self, target: str):
-        self.body = {"99942": tp.APOPHIS, "101955": tp.BENNU}.get(target)
+    def __init__(self, target: str, diameter_km: float | None = None):
+        """With `diameter_km` the outline is a circle of that size, for any body."""
+        self.body = None if diameter_km else {"99942": tp.APOPHIS, "101955": tp.BENNU}.get(target)
+        if not (diameter_km or self.body):
+            raise ValueError(f"no shape model for {target!r}: give its diameter")
+        self.diameter_km = diameter_km or self.body.diameter_km
         self.mesh = self.body.mesh() if self.body else None
-        self.oriented = target == "99942"
+        self.oriented = bool(self.body) and target == "99942"
         self._spin0 = spin.initial_state(spin.APOPHIS_TUMBLER) if self.oriented else None
 
     def attitude(self, t: float) -> np.ndarray:
@@ -308,10 +312,10 @@ class Silhouette:
         return spin.matrix(res["q"][-1])
 
     def polygon(self, t: float, s: np.ndarray):
+        if not self.oriented:  # rotation phase unknown: circle of equal area
+            return MultiPoint([(0.0, 0.0)]).buffer(self.diameter_km / 2, 128)
         east, north = plane_axes(s)
         v = self.mesh.vertices
-        if not self.oriented:  # rotation phase unknown: circle of equal area
-            return MultiPoint([(0.0, 0.0)]).buffer(self.body.diameter_km / 2, 128)
         v = v @ self.attitude(t).T
         xy = np.stack([v @ east, v @ north], axis=1)
         tris = [Polygon(xy[f]) for f in self.mesh.faces]

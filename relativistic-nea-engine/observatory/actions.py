@@ -98,6 +98,25 @@ def track(ident: str, lat: float | None, lon: float | None, height: float = 0.0,
             "events": _horizon_events(series, LIMB.get(ident, 0.0))}
 
 
+# --------------------------------------------------------------- occultations
+def occultation_options(o: dict) -> dict:
+    """Checked settings for an occultation search. The site stays on this computer."""
+    lat, lon = o.get("lat"), o.get("lon")
+    if lat is None or lon is None:
+        lat, lon, height = DEFAULT_SITE["lat"], DEFAULT_SITE["lon"], DEFAULT_SITE["height"]
+    else:
+        lat, lon, height = float(lat), float(lon), float(o.get("height") or 0)
+    if not (-90 <= lat <= 90 and -180 <= lon <= 360 and -500 <= height <= 9000):
+        raise ValueError("latitude, longitude or height out of range")
+    months, gmax = int(o.get("months", 3)), int(o.get("gmax", 12))
+    near_km = float(o.get("near_km", 500))
+    if months not in (1, 3, 6, 12) or gmax not in (10, 11, 12, 13, 14, 15) or not 0 <= near_km <= 5000:
+        raise ValueError("choose 1, 3, 6 or 12 months, a star limit of 10 to 15 and a distance up to 5,000 km")
+    midnight = float(np.floor(bodies.now_tdb() + 0.5) - 0.5)        # a day's searches share their downloads
+    return {"start": midnight, "months": months, "gmax": gmax, "lat": round(lat, 4), "lon": round(lon, 4),
+            "height": round(height), "near_km": near_km}
+
+
 # -------------------------------------------------------------------- predict
 def _section(title: str, columns: list[str], rows: list[list], note: str | None = None) -> dict:
     return {"title": title, "columns": columns, "rows": rows, "note": note}

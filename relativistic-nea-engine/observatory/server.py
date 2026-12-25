@@ -14,7 +14,7 @@ import numpy as np
 
 from nea_engine import core, engine, ingest
 
-from . import actions, bodies, dsn, jobs, net, smallbody, solar, stars
+from . import actions, alerts, bodies, dsn, jobs, net, scout, smallbody, solar, stars
 from .worker import jsonable
 
 WEB = Path(__file__).parent / "web"
@@ -55,6 +55,38 @@ def shape(name: str) -> dict:
     return {"vertices": np.round(vertices, 4).ravel().tolist(), "faces": faces.ravel().tolist(), "credit": credit}
 
 
+def new_objects() -> dict:
+    """Unconfirmed and newly confirmed objects; one service failing does not hide the other."""
+    out = {}
+    for key, read in (("objects", scout.objects), ("confirmed", scout.confirmed)):
+        try:
+            out[key] = read()
+        except (net.UpstreamError, OSError, ValueError) as e:
+            out[key], out[f"{key}_error"] = [], f"not available just now ({type(e).__name__})"
+    return out
+
+
+def command(path: str, body: dict) -> dict:
+    """Requests that change something. All but jobs are for this computer only."""
+    if path == "/api/job":
+        bodies.parse(body["id"])
+        params = actions.occultation_options(body.get("options") or {}) if body["kind"] == "occultation" else None
+        return {"key": jobs.submit(body["kind"], body["id"], params)}
+    if path == "/api/alerts/settings":
+        return alerts.change_settings(body)
+    if path == "/api/alerts/read":
+        alerts.mark_read(list(body["keys"])[:500])
+    elif path == "/api/alerts/watch":
+        alerts.watch(body["id"], body.get("options") or {})
+    elif path == "/api/alerts/unwatch":
+        alerts.unwatch(body["id"])
+    elif path == "/api/alerts/test":
+        return alerts.test_message()
+    else:
+        raise FileNotFoundError(path)
+    return {"ok": True}
+
+
 def api(path: str, q: dict):
     if path == "/api/scene":
         return solar.scene() | {"textures": {k: v["credit"] for k, v in solar.TEXTURES.items()},
@@ -78,6 +110,12 @@ def api(path: str, q: dict):
         return actions.anomaly(q["id"])
     if path == "/api/upcoming":
         return actions.upcoming()
+    if path == "/api/alerts":
+        return alerts.check()
+    if path == "/api/new":
+        return new_objects()
+    if path == "/api/newobject":
+        return scout.detail(q["name"])
     if path == "/api/contact":
         return dsn.now()
     if path == "/api/sky":
@@ -171,13 +209,16 @@ class Handler(BaseHTTPRequestHandler):
         if not self._local() or not (self.headers.get("Content-Type") or "").startswith("application/json"):
             return self._json(403, {"error": "forbidden"})
 
+        # other devices may ask for calculations, but not change alerts or send messages
+        if self.path != "/api/job" and self.client_address[0] not in ("127.0.0.1", "::1"):
+            return self._json(403, {"error": "change this on the computer that runs the app"})
+
         def work():
-            if self.path != "/api/job":
-                raise FileNotFoundError(self.path)
-            length = min(int(self.headers.get("Content-Length") or 0), 10_000)
+            length = min(int(self.headers.get("Content-Length") or 0), 50_000)
             body = json.loads(self.rfile.read(length) or b"{}")
-            bodies.parse(body["id"])
-            self._json(200, {"key": jobs.submit(body["kind"], body["id"])})
+            if not isinstance(body, dict):
+                raise ValueError("expected a JSON object")
+            self._json(200, command(self.path, body))
 
         self._guard(work)
 

@@ -40,7 +40,7 @@ function planetMaterial(opts) {
       atmosphere: { value: new THREE.Color(opts.atmosphere || "#000000") },
       haze: { value: opts.haze || 0 },
       ringNormal: { value: new THREE.Vector3(0, 0, 1) }, centre: { value: new THREE.Vector3() },
-      ringMap: { value: null }, ringInner: { value: 0 }, ringOuter: { value: 0 },
+      ringMap: { value: null }, ringInner: { value: 0 }, ringOuter: { value: 0 }, lift: { value: 0 },
     },
     vertexShader: LOG_V + `
       varying vec2 vUv; varying vec3 vN; varying vec3 vW;
@@ -53,7 +53,7 @@ function planetMaterial(opts) {
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader: LOG_F + `
-      uniform sampler2D map, night, ringMap; uniform float hasMap, hasNight, haze, ringInner, ringOuter;
+      uniform sampler2D map, night, ringMap; uniform float hasMap, hasNight, haze, ringInner, ringOuter, lift;
       uniform vec3 colour, sunDir, atmosphere, ringNormal, centre;
       varying vec2 vUv; varying vec3 vN; varying vec3 vW;
       void main() {
@@ -74,6 +74,7 @@ function planetMaterial(opts) {
           }
         }
         vec3 c = base * (day * 1.08 + 0.018) + atmosphere * haze * day;   // light scattered by the air
+        c += lift * (base + vec3(0.02, 0.04, 0.08)) * (1.0 - day);        // only while a map overlay is shown
         if (hasNight > 0.5) {
           vec3 lights = texture2D(night, vUv).rgb;
           c += max(lights - vec3(0.02, 0.02, 0.06), 0.0) * 1.3 * smoothstep(0.08, -0.12, mu);
@@ -416,6 +417,105 @@ export class View {
     const line = this.orbitLines.get(id);
     if (line) { this.scenes.solar.remove(line.object); this.orbitLines.delete(id); }
     this._dropLabel(id);
+  }
+
+  // -------------------------------------------------------- shadow paths
+  // Lines of [lon, lat] drawn on the Earth, fixed to its surface. While shown,
+  // the night side is lightened so the geography can be read.
+  setGroundTrack(track) {
+    const earth = this.bodies.get("planet:399");
+    if (this.ground) {
+      this.ground.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
+      earth?.mesh.remove(this.ground.group);
+      this.ground = null;
+    }
+    if (earth) earth.mesh.material.uniforms.lift.value = track ? 0.45 : 0;
+    if (!track || !earth) return;
+    const group = new THREE.Group();
+    const flattening = 1 / 298.257223563;
+    const onGlobe = ([lon, lat], up) => {             // geodetic degrees -> the unit globe, just above ground
+      const beta = Math.atan((1 - flattening) * Math.tan(lat * DEG));
+      return new THREE.Vector3(Math.cos(beta) * Math.cos(lon * DEG), Math.cos(beta) * Math.sin(lon * DEG), Math.sin(beta)).multiplyScalar(up);
+    };
+    // tubes, not GL lines, so they stay visible on dense screens: [colour, opacity, radius in Earth radii]
+    const style = { centre: ["#ffb21f", 1, 0.0024], limit_a: ["#ffe29a", 0.9, 0.0016], limit_b: ["#ffe29a", 0.9, 0.0016],
+      sigma_a: ["#ff6f61", 0.55, 0.0011], sigma_b: ["#ff6f61", 0.55, 0.0011] };
+    for (const [name, points] of Object.entries(track.lines)) {
+      const [color, opacity, radius] = style[name] || ["#ffffff", 0.7, 0.0012];
+      const spine = points.map(p => onGlobe(p, 1.003)).filter((p, i, all) => !i || p.distanceTo(all[i - 1]) > 1e-6);
+      if (spine.length < 2) continue;
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spine), spine.length * 2, radius, 5);
+      group.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity })));
+    }
+    if (track.site) {
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.011, 16, 10), new THREE.MeshBasicMaterial({ color: "#4fd6ff" }));
+      dot.position.copy(onGlobe(track.site, 1.004));
+      group.add(dot);
+    }
+    earth.mesh.add(group);
+    this.ground = { group, t: track.t };
+  }
+
+  // turn the camera so that a place on the focused Earth faces it at time t
+  lookAtPlace(lon, lat, t) {
+    const earth = this.bodies.get("planet:399");
+    if (!earth) return;
+    const { rot } = this.matrixFor(earth, [0, 0, 0], t);
+    const v = new THREE.Vector3(Math.cos(lat * DEG) * Math.cos(lon * DEG), Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG)).applyMatrix4(rot);
+    this.cam.solar.az = Math.atan2(v.y, v.x);
+    this.cam.solar.el = clamp(Math.asin(clamp(v.z, -1, 1)), -1.5, 1.5);
+  }
+
+  // ---------------------------------------------------- an unconfirmed object
+  // `swarm`: the places it could be at one moment (km, heliocentric ecliptic),
+  // some of the orbits it could be on, and which of each would hit the Earth.
+  setSwarm(swarm) {
+    if (this.swarm) {
+      this.swarm.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
+      this.scenes.solar.remove(this.swarm.group);
+      this.swarm = null;
+    }
+    if (!swarm) return;
+    const base = swarm.nominal, group = new THREE.Group();   // small numbers for the graphics card
+    const local = p => [p[0] - base[0], p[1] - base[1], p[2] - base[2]];
+    const n = swarm.cloud.p.length + 1;
+    const pos = new Float32Array(n * 3), size = new Float32Array(n), tint = new Float32Array(n * 3);
+    const paint = (i, p, px, colour) => {
+      pos.set(local(p), i * 3);
+      size[i] = px * Math.min(window.devicePixelRatio, 2);
+      const c = new THREE.Color(colour);
+      tint.set([c.r, c.g, c.b], i * 3);
+    };
+    swarm.cloud.p.forEach((p, i) => paint(i, p, swarm.cloud.impact[i] ? 6 : 2.6, swarm.cloud.impact[i] ? "#ff4d4d" : "#8fd3ff"));
+    paint(n - 1, base, 9, "#ffffff");
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("size", new THREE.BufferAttribute(size, 1));
+    g.setAttribute("tint", new THREE.BufferAttribute(tint, 3));
+    const points = new THREE.Points(g, pointsMaterial());
+    points.frustumCulled = false;
+    group.add(points);
+    const orbits = new THREE.Group();
+    swarm.orbits.forEach((line, i) => {
+      const hits = swarm.orbit_impact[i];
+      const lg = new THREE.BufferGeometry().setFromPoints(line.map(p => new THREE.Vector3(...local(p))));
+      const object = new THREE.Line(lg, new THREE.LineBasicMaterial({ color: hits ? "#ff6f61" : "#5f86b8", transparent: true, opacity: hits ? 0.6 : 0.2, depthWrite: false }));
+      object.frustumCulled = false;
+      orbits.add(object);
+    });
+    group.add(orbits);
+    this.scenes.solar.add(group);
+    this.swarm = { group, points, orbits, base, t: swarm.t, name: swarm.name };
+  }
+
+  _placeSwarm(t, origin) {
+    const s = this.swarm;
+    if (!s) return;
+    s.group.position.set(s.base[0] - origin[0], s.base[1] - origin[1], s.base[2] - origin[2]);
+    s.points.visible = Math.abs(t - s.t) < 0.5;        // the cloud is for one moment
+    s.orbits.visible = this.options.orbits;
+    const xy = s.points.visible && this.options.labels && this._project([s.group.position.x, s.group.position.y, s.group.position.z]);
+    if (xy) this._label("label:swarm", `${s.name} (middle estimate)`, "#ffffff", xy[0], xy[1], { plain: false });
   }
 
   // ------------------------------------------------------------- positions
@@ -795,6 +895,8 @@ export class View {
       this.glow.scale.setScalar(Math.max(696000 * (this.options.enlarge ? 20 : 1) * 7, d * 0.035));
     }
     this._flyby(t, origin);
+    if (this.ground) this.ground.group.visible = Math.abs(t - this.ground.t) < 0.5;
+    this._placeSwarm(t, origin);
     // orbit lines, drawn through the body's current position
     for (const [id, line] of this.orbitLines) {
       const path = this.extra.get(id)?.path, moon = path?.center, limits = path?.coverage;

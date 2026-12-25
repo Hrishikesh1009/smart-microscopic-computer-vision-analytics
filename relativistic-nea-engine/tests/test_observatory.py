@@ -192,3 +192,196 @@ def test_saved_copy_is_reported_as_old_and_not_retried_at_once(tmp_path, monkeyp
             assert net.fetch(url, max_age_h=1.0) == b"{}"
         assert [late for _, late in seen] == [True]
     assert len(calls) == 2          # one download, one failed refresh, then left alone
+
+
+# ------------------------------------------------------------------ occultations
+def test_chance_of_being_in_the_shadow(observatory):
+    from observatory import occult
+
+    assert occult.chance(0.0, 1.0, 1.0) == pytest.approx(0.6827, abs=1e-4)   # within 1 sigma of the centre
+    assert occult.chance(0.0, 5.0, 0.0) == 1.0 and occult.chance(6.0, 5.0, 0.0) == 0.0
+    assert occult.chance(30.0, 1.0, 1.0) < 1e-12
+    assert occult.chance(3.0, 1.0, None) is None
+    # one degree of latitude is 111.2 km
+    assert occult.ground_distance([0.0, 0.0], [1.0, 2.0], 0.0, 0.0) == pytest.approx(111.2, abs=0.1)
+
+
+def test_occultation_trajectory_interpolates_jpl(observatory):
+    """The path the shadows are computed from, checked between its samples at the 2029 flyby."""
+    from observatory import occult
+
+    flyby = 2462240.40704 - observatory.jpl.JD_J2000
+    track = live(lambda: occult.trajectory(observatory.bodies.command_for("sb:99942"), flyby - 3.0, flyby + 3.0))
+    times = flyby + np.linspace(-0.5, 0.5, 25) + 0.00031
+    _, truth = live(lambda: observatory.jpl.vectors_at(observatory.bodies.command_for("sb:99942"), "500@0", times))
+    there = observatory.solar.TO_ECLIPTIC @ track(times)[0].T * observatory.jpl.AU_KM
+    assert np.linalg.norm(there.T - truth[:, :3], axis=1).max() < 1.0     # km
+
+
+# -------------------------------------------------------------- newly spotted
+def _state(scout, orbit, jd, h=2.0 ** -12):
+    before, here, after = scout.two_body(orbit, np.array([jd - h, jd, jd + h]))
+    return here, (after - before) / (2 * h)
+
+
+@pytest.mark.parametrize("ec, qr", [(0.21, 0.75), (0.93, 0.05), (1.4, 0.9)])
+def test_elements_survive_a_round_trip_through_a_state(observatory, ec, qr):
+    from observatory import scout
+
+    orbit = {"ec": ec, "qr": qr, "om": 250.0, "w": 40.0, "inc": 13.0, "tp": 2461400.5}
+    jd = 2461395.0
+    back = scout.elements_from_state(*_state(scout, orbit, jd), jd)
+    for key, value in orbit.items():
+        got = back[key] % 360 if key in ("om", "w") else back[key]
+        assert got == pytest.approx(value, abs=1e-4 if key == "tp" else 1e-6), key
+
+
+def _scout_reply(observatory, impact_in_days):
+    """A two-sample Scout answer; the second sample hits `impact_in_days` from the ephemeris time."""
+    now = observatory.bodies.now_tdb()
+    when = observatory.bodies.iso(now).replace("T", " ")[:19]
+    jd = now + observatory.jpl.JD_J2000
+    eph = {"data-fields": ["ra", "dec", "re", "vmag", "idx"],
+           "eph": [{"time": when, "sigma-pos": "30", "median": {"ra": "10", "dec": "5", "re": "0.02"},
+                    "data": [["10", "5", "0.02", "20", 0], ["11", "6", "0.03", "21", 1]]}]}
+    base = {"epoch": str(jd), "ec": "0.3", "qr": "0.8", "tp": str(jd + 40), "om": "10", "w": "20", "inc": "3",
+            "geoEcc": "20", "dca": "0.0001"}
+    rows = [base | {"idx": 0, "tca": str(jd + 5), "impFlag": 0},
+            base | {"idx": 1, "tca": str(jd + impact_in_days), "impFlag": 1}]
+    fields = list(rows[0])
+    return eph, {"fields": fields, "data": [[r[k] for k in fields] for r in rows]}
+
+
+def test_impacts_that_have_passed_are_not_shown_as_dangers(observatory):
+    from observatory import scout
+
+    ahead = scout.build_detail(*_scout_reply(observatory, +3.0))
+    assert (ahead["impactors"], ahead["past_impactors"], ahead["cloud"]["impact"]) == (1, 0, [0, 1])
+    assert ahead["orbit_impact"] == [1, 0]
+    past = scout.build_detail(*_scout_reply(observatory, -3.0))
+    assert (past["impactors"], past["past_impactors"], past["cloud"]["impact"]) == (0, 1, [0, 0])
+    assert past["orbit_impact"] == [0]
+
+
+def test_scout_names_are_checked_before_they_reach_the_service(observatory):
+    from observatory import scout
+
+    for bad in ("", "a b", "x&orbits=1", "../y", "A" * 20):
+        with pytest.raises(KeyError):
+            scout.detail(bad)
+
+
+# ---------------------------------------------------------------------- alerts
+@pytest.fixture
+def alerts(observatory, tmp_path, monkeypatch):
+    from observatory import alerts as module
+
+    monkeypatch.setattr(module, "DIR", tmp_path)
+    return module
+
+
+def test_alert_limits_are_checked_and_kept(alerts):
+    assert alerts.load()["settings"] == alerts.DEFAULTS
+    assert alerts.change_settings({"approach_ld": 5, "scout_rating": "3"})["scout_rating"] == 3
+    assert alerts.load()["settings"]["approach_ld"] == 5.0
+    for bad in ({"approach_ld": 500}, {"scout_rating": -1}, {"nonsense": 1}, {"palermo": "nan"}):
+        with pytest.raises(ValueError):
+            alerts.change_settings(bad)
+
+
+def test_watch_list_is_limited_and_settings_checked(alerts):
+    for n in range(alerts.MAX_WATCHED):
+        alerts.watch(f"sb:{n + 1}", {"gmax": 12, "near_km": 500, "lat": 10, "lon": 20})
+    with pytest.raises(ValueError):
+        alerts.watch("sb:704", {})
+    alerts.watch("sb:1", {"gmax": 11})                     # changing one already watched is fine
+    alerts.unwatch("sb:1")
+    assert [w["id"] for w in alerts.load()["watch"]] == ["sb:2", "sb:3", "sb:4", "sb:5"]
+    with pytest.raises(ValueError):
+        alerts.watch("sb:704", {"gmax": 25})
+
+
+def test_only_recent_and_highly_rated_new_objects_alert(alerts, monkeypatch):
+    from datetime import datetime, timezone
+
+    def one(name, rating, updated):
+        return {"name": name, "rating": rating, "updated": updated, "ld": 0.5, "observations": 4}
+
+    monkeypatch.setattr(alerts.scout, "objects", lambda: [
+        one("fresh", 3, "2026-12-24 10:00"), one("faint", 1, "2026-12-24 10:00"),
+        one("stale", 4, "2026-12-01 10:00"), one("unrated", None, "2026-12-24 10:00")])
+    found = alerts.newly_spotted(alerts.DEFAULTS, datetime(2026, 12, 25, tzinfo=timezone.utc))
+    assert [a["scout"] for a in found] == ["fresh"]
+
+
+def test_impact_list_entries_are_chosen_by_scale(alerts, monkeypatch):
+    def row(des, ps, torino):
+        return {"des": des, "fullname": f"({des})", "ps_cum": ps, "ts_max": torino, "ip": "1e-4", "range": "2050-2050"}
+
+    monkeypatch.setattr(alerts.jpl, "sentry", lambda: {"data": [row("a", "-1.4", None), row("b", "-4", "0"),
+                                                               row("c", "-3", "1")]})
+    found = alerts.sentry(alerts.DEFAULTS)
+    assert [a["id"] for a in found] == ["sb:a", "sb:c"]
+    assert "in 2050" in found[0]["text"]
+
+
+def test_watched_shadows_alert_only_within_reach_in_time(alerts):
+    def event(days, star):
+        return {"t": 100.0 + days, "star": star, "g": 10.0,
+                "at_site": {"utc": "2000-05-01T00:00:00", "covered": False, "ground_km": 120.0, "chance": 0.02}}
+
+    result = {"name": "704 Interamnia", "near": [event(-3, "past"), event(10, "soon"), event(90, "later")]}
+    found = alerts.occultation_events({"id": "sb:704"}, result, 100.0)
+    assert [a["key"] for a in found] == ["occ:sb:704:soon:2000-05-01"]
+    assert "120 km from your site" in found[0]["text"] and "2%" in found[0]["text"]
+
+
+def test_alerts_stay_read_and_are_sent_once(alerts, monkeypatch):
+    item = {"key": "scout:x", "value": 2.0, "kind": "new object", "text": "x"}
+    monkeypatch.setattr(alerts, "newly_spotted", lambda settings: [dict(item)])
+    monkeypatch.setattr(alerts, "approaches", lambda settings: [])
+
+    def broken(settings):
+        raise OSError("down")
+
+    monkeypatch.setattr(alerts, "sentry", broken)
+    first = alerts.check()
+    assert first["unread"] == 1 and "impact risk list" in first["problems"][0]
+    alerts.mark_read(["scout:x", "never-seen"])
+    again = alerts.check()
+    assert again["unread"] == 0 and not again["alerts"][0]["new"]
+
+    said = []
+    monkeypatch.setattr(alerts.bot, "CHANNELS", {"test": (("TEST_CHANNEL",), lambda text, env: said.append(text))})
+    assert alerts.send_new(again["alerts"], env={}) == 0          # nothing set up, nothing remembered
+    assert alerts.send_new(again["alerts"], env={"TEST_CHANNEL": "1"}) == 1
+    assert alerts.send_new(again["alerts"], env={"TEST_CHANNEL": "1"}) == 0
+    assert said == ["x"]
+    with pytest.raises(ValueError):
+        alerts.test_message()                                     # not started with --send-alerts
+
+
+def test_changes_need_a_json_request(observatory, alerts):
+    server = observatory.server.serve(port=0)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+
+    def status(path, body, kind="application/json", host=None):
+        headers = {"Content-Type": kind} | ({"Host": host} if host else {})
+        try:
+            with urllib.request.urlopen(urllib.request.Request(base + path, data=body, headers=headers), timeout=30) as r:
+                return r.status
+        except urllib.error.HTTPError as e:
+            return e.code
+
+    try:
+        good = json.dumps({"approach_ld": 2}).encode()
+        assert status("/api/alerts/settings", good, "text/plain") == 403
+        assert status("/api/alerts/settings", good, host="example.com") == 403
+        assert status("/api/alerts/settings", b'{"approach_ld": 999}') == 400
+        assert status("/api/alerts/settings", b"[1]") == 400
+        assert status("/api/alerts/nothing", b"{}") == 404
+        assert status("/api/alerts/settings", good) == 200
+        assert alerts.load()["settings"]["approach_ld"] == 2.0
+    finally:
+        server.shutdown()

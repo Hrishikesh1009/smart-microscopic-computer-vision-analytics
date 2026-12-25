@@ -60,9 +60,11 @@ button:disabled { opacity: 0.5; cursor: default; }
 #title h1 { margin: 0; font-size: 19px; line-height: 1.25; }
 #title p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 #title p.kind::first-letter { text-transform: uppercase; }
-#tabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--line); }
-#tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); padding: 7px 10px; }
-#tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+#tabs, #home-tabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+#tabs button, #home-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); padding: 7px 10px; }
+#tabs button[aria-selected="true"], #home-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.badge { display: inline-block; min-width: 17px; padding: 0 5px; margin-left: 2px; border-radius: 9px; background: var(--bad); color: #14060a;
+  font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; }
 #content { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px 16px; }
 section { margin: 0 0 18px; }
 h2 { font-size: 13px; margin: 0 0 6px; color: var(--accent); font-weight: 600; }
@@ -82,6 +84,13 @@ table.facts td:first-child { color: var(--muted); width: 46%; }
 .stat span { display: block; color: var(--muted); font-size: 11.5px; }
 .stat b { font-size: 16px; font-weight: 600; }
 .go { padding: 0 7px; font-size: 11.5px; white-space: nowrap; }
+.back { margin-bottom: 10px; }
+.alert { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; padding: 7px 9px; margin-bottom: 6px;
+  border: 1px solid var(--line); border-radius: 6px; font-size: 12.8px; }
+.alert p { margin: 0; }
+.alert.new { border-left: 4px solid var(--warn); }
+.kind-tag { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px; }
+.setting { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 12.8px; }
 a.pick { color: var(--accent); cursor: pointer; text-decoration: underline; }
 details summary { cursor: pointer; color: var(--accent); margin-bottom: 6px; }
 pre.sheet { white-space: pre; overflow: auto; font-size: 11px; background: #0b0f1c; padding: 8px; border-radius: 6px; max-height: 320px; }
@@ -121,3 +130,5 @@ progress { width: 100%; height: 8px; accent-color: var(--accent); }
   #chips { flex-wrap: nowrap; overflow-x: auto; }
   #chips button { flex: none; }
 }
+.row.wrap { flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.row select { padding: 3px 6px; }

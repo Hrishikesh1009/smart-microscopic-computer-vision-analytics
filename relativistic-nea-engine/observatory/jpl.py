@@ -57,9 +57,9 @@ def _limits(message: str) -> tuple[float | None, float | None]:
     return out[0], out[1]
 
 
-def _vector_query(command: str, center: str, extra: dict) -> tuple[np.ndarray, np.ndarray]:
+def _vector_query(command: str, center: str, extra: dict, plane: str = "ECLIPTIC") -> tuple[np.ndarray, np.ndarray]:
     text = horizons({"COMMAND": f"'{command}'", "EPHEM_TYPE": "VECTORS", "CENTER": f"'{center}'",
-                     "OUT_UNITS": "KM-S", "REF_PLANE": "ECLIPTIC", "REF_SYSTEM": "ICRF", "VEC_TABLE": "2",
+                     "OUT_UNITS": "KM-S", "REF_PLANE": plane, "REF_SYSTEM": "ICRF", "VEC_TABLE": "2",
                      "TIME_TYPE": "TDB", **extra}, max_age_h=6)
     rows = _table(text)
     t = np.array([float(r[0]) - JD_J2000 for r in rows])
@@ -67,14 +67,16 @@ def _vector_query(command: str, center: str, extra: dict) -> tuple[np.ndarray, n
     return t, s
 
 
-def vectors(command: str, center: str, t0: float, t1: float, intervals: int) -> tuple[np.ndarray, np.ndarray]:
+def vectors(command: str, center: str, t0: float, t1: float, intervals: int,
+            plane: str = "ECLIPTIC") -> tuple[np.ndarray, np.ndarray]:
     """States (km, km/s) at evenly spaced TDB times (days from J2000). The span
-    is clipped to what Horizons holds for the object (spacecraft, new objects)."""
+    is clipped to what Horizons holds for the object (spacecraft, new objects).
+    `plane` is ECLIPTIC (J2000) or FRAME (ICRF equator)."""
     for _ in range(3):
         try:
             return _vector_query(command, center, {"START_TIME": f"'JD{t0 + JD_J2000:.6f}'",
                                                    "STOP_TIME": f"'JD{t1 + JD_J2000:.6f}'",
-                                                   "STEP_SIZE": f"'{intervals}'"})
+                                                   "STEP_SIZE": f"'{intervals}'"}, plane)
         except net.UpstreamError as e:
             lo, hi = _limits(str(e))
             if lo is None and hi is None:
@@ -94,6 +96,31 @@ def vectors_at(command: str, center: str, times: np.ndarray) -> tuple[np.ndarray
     parts = [_vector_query(command, center, {"TLIST": "'" + " ".join(f"{t + JD_J2000:.8f}" for t in chunk) + "'"})
              for chunk in (times[i:i + 40] for i in range(0, len(times), 40))]
     return np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
+
+
+def brightness_and_error(command: str, times) -> list[dict]:
+    """Geocentric apparent magnitude and the 3-sigma sky-plane error ellipse at
+    chosen TDB times. None where Horizons holds no value."""
+    out = []
+    for i in range(0, len(times), 40):
+        chunk = " ".join(f"{t + JD_J2000:.6f}" for t in times[i:i + 40])
+        text = horizons({"COMMAND": f"'{command}'", "EPHEM_TYPE": "OBSERVER", "CENTER": "'500@399'",
+                         "TLIST": f"'{chunk}'", "TIME_TYPE": "TT", "QUANTITIES": "'9,37'"}, max_age_h=6)
+        head = text.split("$$SOE")[0].rstrip().splitlines()
+        names = next(line for line in reversed(head) if "Date__" in line)
+        names = [c.strip() for c in next(csv.reader([names]))]
+        for row in _table(text):
+            value = {}
+            for name, cell in zip(names, row):
+                key = {"APmag": "mag", "T-mag": "mag", "SMAA_3sig": "major", "SMIA_3sig": "minor",
+                       "Theta": "theta"}.get(name)
+                if key:
+                    try:
+                        value[key] = float(cell)
+                    except ValueError:
+                        value[key] = None
+            out.append({k: value.get(k) for k in ("mag", "major", "minor", "theta")})
+    return out
 
 
 ELEMENT_NAMES = ["eccentricity", "periapsis_km", "inclination_deg", "node_deg", "arg_periapsis_deg", "tp_jd",

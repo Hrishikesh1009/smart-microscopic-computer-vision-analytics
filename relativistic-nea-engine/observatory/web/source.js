@@ -18,8 +18,12 @@ export const source = {
     return request(`api/${path}${q}`);
   },
 
-  async job(kind, id, onProgress) {
-    const { key } = await request("api/job", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, id }) });
+  post(path, body) {
+    return request(`api/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  },
+
+  async job(kind, id, onProgress, options) {
+    const { key } = await request("api/job", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, id, options }) });
     for (;;) {
       const s = await request(`api/job?key=${key}`);
       if (s.status === "done") return s.result;

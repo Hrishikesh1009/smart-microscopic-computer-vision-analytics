@@ -24,9 +24,9 @@ const today = () => source.start ?? tFromUnix(Date.now() / 1000);
 
 const state = { t: today(), playing: false, direction: 1, rate: 86400, live: !source.snapshot,
   id: null, tab: "analyse", info: null, cache: new Map(), pinned: new Map(), solarCentre: null, pathTimes: new Map(),
-  pathLoaded: new Map(), site: null, token: 0 };
+  pathLoaded: new Map(), site: null, token: 0, occultations: new Map(), home: "coming", scout: null };
 
-const view = new View($("#view"), $("#labels"), id => select(id));
+const view = new View($("#view"), $("#labels"), id => id !== "swarm" && select(id));
 
 function status(text) { $("#status").textContent = text || ""; }
 
@@ -179,6 +179,9 @@ async function describe(id) {
 export async function select(id) {
   if (!view.constants) return;
   const token = ++state.token;
+  if (id !== state.id) { view.setGroundTrack(null); status(""); }
+  clearSwarm();
+  $("#home-tabs").hidden = true;
   state.id = id;
   state.info = null;
   $("#tabs").hidden = true;
@@ -266,6 +269,7 @@ function table(columns, rows, cls) {
 function cellNode(cell) {
   if (cell === null || cell === undefined) return "—";
   if (typeof cell === "object") {
+    if ("action" in cell) return h("button", { class: "go", title: cell.title, onclick: cell.action }, cell.label);
     if ("t" in cell) {
       const outside = cell.t < T_MIN || cell.t > T_MAX || (cell.id && source.has && !source.has(cell.id));
       return outside ? h("span", { class: "note", title: source.snapshot ? "Not in this snapshot" : "The 3-D view covers 1990 to 2099" }, "—")
@@ -316,7 +320,7 @@ function tabAnalyse() {
 // ---------------------------------------------------------------------- track
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
-function siteControls(refresh) {
+function siteControls(refresh, privacy = source.privacy) {
   if (source.fixedSite) return h("p", { class: "note" }, source.privacy);
   const lat = h("input", { type: "number", step: "0.01", min: "-90", max: "90", placeholder: "latitude", "aria-label": "latitude", value: state.site?.lat });
   const lon = h("input", { type: "number", step: "0.01", min: "-180", max: "180", placeholder: "longitude", "aria-label": "longitude (east positive)", value: state.site?.lon });
@@ -327,10 +331,10 @@ function siteControls(refresh) {
       state.site = { lat: +lat.value, lon: +lon.value }; refresh();
     } }, "Set"),
     h("button", { onclick: () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(
-      p => { state.site = { lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) }; refresh(); },
+      p => { state.site = { lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4) }; refresh(); },
       () => { message.textContent = "Location was not available; type it in instead."; }) : (message.textContent = "This browser has no location service.") },
     "Use my location")), message,
-    h("p", { class: "note" }, source.privacy));
+    h("p", { class: "note" }, privacy));
 }
 
 async function tabTrack(quiet) {
@@ -398,7 +402,7 @@ async function tabPredict() {
     return;
   }
   if (token !== state.token || state.tab !== "predict") return;
-  c.replaceChildren(...jobBlocks(id, d.jobs), ...sections(d.sections), freshness(d));
+  c.replaceChildren(...jobBlocks(id, d.jobs), ...(canOcculter(id) ? [occultationBlock(id)] : []), ...sections(d.sections), freshness(d));
 }
 
 async function tabAnomaly() {
@@ -415,6 +419,101 @@ async function tabAnomaly() {
   c.replaceChildren(
     d.verdict ? h("p", { class: `verdict ${d.flags.length ? "flag" : d.sections.length ? "" : "neutral"}` }, d.verdict) : "",
     ...jobBlocks(id, d.jobs), ...sections(d.sections), freshness(d));
+}
+
+// --------------------------------------------------------------- occultations
+// Which bodies can hide a star in a way that is predicted here
+const canOcculter = id => !source.snapshot && (/^(sb|moon):/.test(id) && id !== "moon:301" || id === "planet:999");
+
+const when = utc => utc.slice(0, 16).replace("T", " ");
+const lasts = s => s < 0.1 ? `${(s * 1000).toFixed(0)} ms` : s < 100 ? `${s.toFixed(1)} s` : `${(s / 60).toFixed(1)} min`;
+const odds = p => p === null || p === undefined ? "not stated" : p > 0.995 ? "over 99%" : p < 0.005 ? "under 1%" : `${Math.round(p * 100)}%`;
+const starCell = e => `G ${e.g.toFixed(1)}${e.double ? " (double?)" : ""}`;
+const dropCell = e => e.drop_mag === null ? "—" : `${e.drop_mag.toFixed(1)} mag`;
+const kms = v => v === null || v === undefined ? "—" : `${Math.round(v).toLocaleString("en")} km`;
+
+// show one shadow on the globe, seen from above the observer or the best place
+async function showShadow(result, e) {
+  const t = tFromUnix(Date.parse(e.at_site?.utc || e.utc) / 1000);
+  const site = e.at_site ? [result.site.lon, result.site.lat] : e.best && [e.best.lon_deg, e.best.lat_deg];
+  if (e.best && !e.at_site) goTo(tFromUnix(Date.parse(e.best.utc) / 1000));
+  else goTo(t);
+  setMode("solar");
+  await freshSolar();
+  view.t = state.t;
+  view.setFocus("planet:399", { distance: 6378 * 3.6 });
+  view.selected = "planet:399";
+  view.setGroundTrack({ lines: e.lines, site: [result.site.lon, result.site.lat], t: state.t });
+  const look = site || e.lines.centre?.[Math.floor(e.lines.centre.length / 2)];
+  if (look) view.lookAtPlace(look[0], look[1], state.t);
+  status(`${result.name}, ${when(e.utc)} UTC: orange is the centre of the shadow, pale lines its edges, red the 1σ uncertainty; the blue dot is you.`);
+}
+
+function occultationResults(r) {
+  const out = h("div");
+  out.append(h("p", { class: "note" }, `${r.name} is ${r.diameter_km < 10 ? r.diameter_km.toPrecision(2) : Math.round(r.diameter_km)} km across, ${r.diameter_source}. `
+    + `${r.events} shadow${r.events === 1 ? "" : "s"} of stars to magnitude ${r.gmax} can touch the Earth from ${r.start.slice(0, 10)} to ${r.end.slice(0, 10)}; ${r.observable} can be seen from somewhere in a dark sky.`));
+  const path = e => ({ action: () => showShadow(r, e), label: "path", title: "Draw this shadow on the globe" });
+  const note = h("span", { class: "note" });
+  out.append(h("div", { class: "row" }, h("button", { onclick: async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      await source.post("alerts/watch", { id: r.id, options: { name: r.name, gmax: r.gmax, near_km: r.near_km, lat: r.site.lat, lon: r.site.lon, height: r.site.height } });
+      note.textContent = "Watching: searched again every week, with alerts 45 days ahead (see Alerts).";
+    } catch (err) {
+      note.textContent = err.message;
+      button.disabled = false;
+    }
+  } }, "Watch this body"), note));
+  out.append(h("h2", {}, `Within ${r.near_km.toLocaleString("en")} km of you`), r.near.length
+    ? table(["UTC at your site", "Star", "Lasts up to", "Centre passes", "Chance at your spot", ""],
+      r.near.map(e => [when(e.at_site.utc), starCell(e), lasts(e.duration_s), kms(e.at_site.ground_km), odds(e.at_site.chance), path(e)]))
+    : h("p", { class: "note" }, "None with the star up and the sky dark there. A longer period, fainter stars or a wider distance may find some."));
+  if (r.elsewhere.length) out.append(h("h2", {}, "Elsewhere: the brightest stars"),
+    table(["UTC", "Star", "Drop", "Lasts up to", "Best seen near", ""], r.elsewhere.map(e => [when(e.utc), starCell(e), dropCell(e), lasts(e.duration_s),
+      e.best ? `${Math.abs(e.best.lat_deg).toFixed(0)}°${e.best.lat_deg < 0 ? "S" : "N"}, ${Math.abs(e.best.lon_deg).toFixed(0)}°${e.best.lon_deg < 0 ? "W" : "E"}` : "—", path(e)])));
+  out.append(h("p", { class: "note" }, "Predicted from JPL's orbit and Gaia DR4 star positions. “Drop” is how much the combined light fades. The chance uses JPL's stated uncertainty, which can be optimistic. Check a date against a specialist service before travelling to it."),
+    ...r.notes.map(n => h("p", { class: "note warn" }, n)), h("p", { class: "note" }, r.computed ? `Computed ${ago(r.computed)}.` : ""));
+  return out;
+}
+
+const searchChoices = { months: 3, gmax: 12, near_km: 500 };
+
+function occultationBlock(id) {
+  const out = h("div");
+  const pick = (key, label, options) => {
+    const s = h("select", { onchange: e => { searchChoices[key] = +e.target.value; } },
+      options.map(([v, text]) => h("option", { value: v, selected: v === searchChoices[key] }, text)));
+    return h("label", {}, label, " ", s);
+  };
+  const button = h("button", {}, "Find occultations");
+  const box = h("section", {}, h("h2", {}, "Stars it will hide (occultations)"));
+  const form = h("div");
+  const draw = () => form.replaceChildren(
+    siteControls(draw, "Your location is used only on this computer for this search. Without it, Greenwich is used."),
+    h("div", { class: "row wrap" }, pick("months", "Next", [[1, "month"], [3, "3 months"], [6, "6 months"], [12, "12 months"]]),
+      pick("gmax", "Stars to", [10, 11, 12, 13, 14, 15].map(m => [m, `mag ${m}`])),
+      pick("near_km", "Within", [100, 500, 1000, 2000, 5000].map(v => [v, `${v} km`]))));
+  draw();
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    const bar = h("progress", { max: "1", value: "0" }), text = h("p", { class: "note" }, "Starting…");
+    out.replaceChildren(bar, text);
+    try {
+      const options = { ...searchChoices, ...(state.site || {}) };
+      const result = await source.job("occultation", id, s => { bar.value = s.progress; text.textContent = s.message; }, options);
+      state.occultations.set(id, result);
+      out.replaceChildren(occultationResults(result));
+    } catch (e) {
+      out.replaceChildren(h("p", { class: "error" }, e.message));
+    }
+    button.disabled = false;
+  });
+  const last = state.occultations.get(id);
+  if (last) out.append(occultationResults(last));
+  box.append(h("p", { class: "note" }, "A search takes from a few seconds to a few minutes, longer for long periods and faint stars."), form, button, out);
+  return box;
 }
 
 // ----------------------------------------------------------------------- jobs
@@ -502,20 +601,32 @@ const renderJob = {
 };
 
 // ------------------------------------------------------------------- overview
-async function overview() {
+const HOME = {
+  coming: { title: "What's coming up", text: "Pick anything in the view, or search above.", show: token => showComing(token) },
+  new: { title: "New asteroids", text: "Spotted in the last days and weeks.", show: token => showNew(token) },
+  alerts: { title: "Alerts", text: "What is worth your attention, by your own rules.", show: token => showAlerts(token) },
+};
+
+async function overview(tab) {
+  if (typeof tab === "string") state.home = tab;
   const token = ++state.token;
+  view.setGroundTrack(null);
+  clearSwarm();
   state.id = null;
   state.info = null;
   setMode("solar");
   view.setFocus("planet:10");
   view.selected = null;
   $("#tabs").hidden = true;
-  $("#title").replaceChildren(h("h1", {}, "What's coming up"), h("p", {}, "Pick anything in the view, or search above."));
+  $("#home-tabs").hidden = Boolean(source.snapshot);
+  for (const b of $("#home-tabs").children) b.setAttribute("aria-selected", String(b.dataset.home === state.home));
+  const page = HOME[state.home];
+  $("#title").replaceChildren(h("h1", {}, page.title), h("p", {}, page.text));
   $("#content").replaceChildren(h("p", { class: "note" }, "Fetching from JPL…"));
   try {
-    await showComing(token);
+    await page.show(token);
   } catch (e) {
-    if (token === state.token) $("#content").replaceChildren(h("p", { class: "error" }, e.message));
+    if (token === state.token) $("#content").replaceChildren(h("p", { class: "error" }, e.message), h("button", { onclick: () => overview() }, "Try again"));
   }
 }
 
@@ -525,6 +636,188 @@ async function showComing(token) {
   $("#content").replaceChildren(contactSection(radio),
     ...(d.sections.length ? sections(d.sections) : [h("p", { class: "note" }, "JPL's services could not be reached just now.")]),
     freshness(d));
+}
+
+// --------------------------------------------------------------- new objects
+const LD_KM = 384400;
+const sizeText = s => !s ? "unknown" : s[1] < 1000 ? `${Math.round(s[0])}–${Math.round(s[1])} m`
+  : `${(s[0] / 1000).toPrecision(2)}–${(s[1] / 1000).toPrecision(2)} km`;
+const day = t => new Date(unixFromT(t) * 1000).toISOString().slice(0, 16).replace("T", " ");
+const distance = km => km < 20 * LD_KM ? `${Math.round(km).toLocaleString("en")} km (${(km / LD_KM).toFixed(2)} LD)` : `${(km / 149597870.7).toFixed(3)} au`;
+const ratingText = r => r === null || r === undefined ? "not rated" : ["0: negligible", "1: small", "2: modest", "3: moderate", "4: elevated"][r] || String(r);
+
+function clearSwarm() {
+  state.scout = null;
+  view.setSwarm(null);
+}
+
+async function showNew(token) {
+  const d = await get("new");
+  if (token !== state.token) return;
+  const c = $("#content");
+  c.replaceChildren(
+    h("section", {}, h("h2", {}, "Awaiting confirmation"),
+      d.objects_error ? h("p", { class: "note warn" }, `JPL Scout is ${d.objects_error}.`)
+        : d.objects.length ? table(["Object", "Impact rating", "Closest pass", "Size", ""], d.objects.map(o => [o.name,
+          o.rating === null ? "—" : String(o.rating), o.ld === null ? "—" : `${o.ld} LD`, sizeText(o.size_m),
+          { action: () => showObject(o.name), label: "view", title: `Show where ${o.name} could be` }]))
+        : h("p", { class: "note" }, "Nothing is waiting for confirmation just now."),
+      h("p", { class: "note" }, "From JPL Scout. A few observations do not fix an orbit, so most alarms fade within a day or two, and some of these passes are already over. Rating runs from 0 (negligible) to 4; 1 LD is the distance to the Moon, 384,400 km.")),
+    h("section", {}, h("h2", {}, "Confirmed near-Earth asteroids, last 30 days"),
+      d.confirmed_error ? h("p", { class: "note warn" }, `JPL's database is ${d.confirmed_error}.`)
+        : d.confirmed.length ? table(["Object", "First observed", "Size", "Closest orbits come"], d.confirmed.map(o => [{ id: `sb:${o.des}`, text: o.name },
+          o.first_seen, sizeText(o.size_m), o.moid_au === null ? "—" : `${(o.moid_au * 149597870.7 / LD_KM).toFixed(1)} LD`]))
+        : h("p", { class: "note" }, "None in this period."),
+      h("p", { class: "note" }, "“Closest orbits come” is how near the two orbits get, not how near the asteroid has come. Pick one for all four tabs.")),
+    freshness(d));
+}
+
+async function showObject(name) {
+  const token = ++state.token;
+  state.id = null;
+  state.info = null;
+  state.scout = name;
+  view.setGroundTrack(null);
+  view.setSwarm(null);
+  $("#tabs").hidden = true;
+  $("#home-tabs").hidden = true;
+  $("#title").replaceChildren(h("h1", {}, name), h("p", { class: "kind" }, "unconfirmed object"));
+  const back = h("button", { class: "back", onclick: () => overview("new") }, "← All new asteroids");
+  $("#content").replaceChildren(back, h("p", { class: "note" }, "Fetching its sample orbits from JPL Scout…"));
+  openPanel();
+  let d;
+  try {
+    d = await get("newobject", { name });
+  } catch (e) {
+    if (token === state.token) $("#content").replaceChildren(back, h("p", { class: "error" }, e.message));
+    return;
+  }
+  if (token !== state.token) return;
+  goTo(d.t);
+  setMode("solar");
+  await freshSolar();
+  if (token !== state.token) return;
+  view.t = state.t;
+  view.setSwarm({ ...d, name });
+  view.setFocus("planet:399", { distance: Math.min(Math.max(2.6 * d.range_km[2], 6e5), 5e8), above: true });
+  view.selected = null;
+  status(`${name}: each dot is a place it could be at ${d.utc.slice(0, 16)} UTC, the lines are some of its possible orbits${d.impactors ? "; red marks ones that would hit the Earth" : ""}.`);
+  const s = d.summary, a = d.approach;
+  const over = a.t && a.t[2] < d.t;
+  const span = t => day(t[0]).slice(0, 10) === day(t[1]).slice(0, 10) ? `on ${day(t[0]).slice(0, 10)}` : `between ${day(t[0]).slice(0, 10)} and ${day(t[1]).slice(0, 10)}`;
+  const facts = [["Impact rating (JPL, 0 to 4)", ratingText(s.rating)], ["Chance it is a near-Earth object", `${s.neo}%`],
+    ["Score as potentially hazardous", `${s.pha}%`], ["Observations", `${s.observations} over ${s.arc_days < 1 ? `${(s.arc_days * 24).toFixed(1)} hours` : `${s.arc_days.toFixed(1)} days`}`],
+    ["Size", `${sizeText(s.size_m)} (from its brightness)`], ["Brightness now (V magnitude)", `${d.vmag[1].toFixed(1)}`],
+    ["Distance now, middle estimate", distance(d.range_km[1])], ["Distance now, 90% of orbits", `${distance(d.range_km[0])} to ${distance(d.range_km[2])}`],
+    ["Position on the sky uncertain by", d.sky_spread_arcmin === null ? "—" : d.sky_spread_arcmin > 120 ? `${(d.sky_spread_arcmin / 60).toFixed(0)}°` : `${d.sky_spread_arcmin.toFixed(0)}′`]];
+  if (a.t && s.ld !== null) facts.push([`Closest pass${over ? ", now over" : ""} (90% of orbits)`, `${day(a.t[0])} to ${day(a.t[2])} UTC`], ["Miss distance (90% of orbits)", `${distance(a.km[0])} to ${distance(a.km[2])}`]);
+  $("#content").replaceChildren(back,
+    s.earth_orbit > 50 ? h("p", { class: "verdict" }, `Probably in orbit around the Earth (score ${s.earth_orbit}%): it may be a satellite or space debris rather than an asteroid.`) : "",
+    d.impactors ? h("p", { class: "verdict flag" }, `${d.impactors} of ${d.samples.toLocaleString("en")} sample orbits would hit the Earth, ${span(d.impact_t)}. That fraction is not an impact probability; JPL's rating is its judgement, and more observations will usually rule the hits out.`)
+      : d.past_impactors ? h("p", { class: "verdict neutral" }, `${d.past_impactors} of ${d.samples.toLocaleString("en")} sample orbits had it hitting the Earth ${span(d.impact_t)}. That time has passed. The object is still listed because it has not been confirmed or ruled out since.`) : "",
+    h("section", {}, h("h2", {}, "What is known"), table(null, facts, "facts")),
+    h("p", { class: "note" }, `Scout computed this from observations up to ${s.updated || "—"} UTC. Dots are JPL's sample positions; the lines are ${d.orbits.length} of the sample orbits, carried to this moment by this app's integrator.`),
+    freshness(d));
+}
+
+// --------------------------------------------------------------------- alerts
+const notified = new Set();
+
+function showUnread(n) {
+  const badge = $("#alert-count");
+  badge.textContent = n > 99 ? "99+" : String(n);
+  badge.hidden = !n;
+}
+
+function notify(alerts) {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const fresh = alerts.filter(a => a.new && !notified.has(a.key));
+  fresh.forEach(a => notified.add(a.key));
+  if (fresh.length) new Notification(fresh.length === 1 ? "Observatory" : `Observatory: ${fresh.length} new alerts`,
+    { body: fresh.slice(0, 3).map(a => a.text).join("\n"), tag: "observatory" });
+}
+
+async function change(path, body) {
+  try {
+    await source.post(path, body);
+  } catch (e) {
+    status(e.message);
+    return;
+  }
+  if (!state.id && state.home === "alerts") overview();
+}
+
+function alertRow(a) {
+  const open = a.scout ? () => showObject(a.scout) : a.id ? () => select(a.id) : null;
+  return h("div", { class: a.new ? "alert new" : "alert" },
+    h("p", {}, h("span", { class: "kind-tag" }, a.new ? `new · ${a.kind}` : a.kind), " ", a.text),
+    open && h("button", { class: "go", onclick: open }, "open"));
+}
+
+function alertSettings(s) {
+  const pick = (key, label, options) => h("label", { class: "setting" }, h("span", {}, label),
+    h("select", { onchange: e => change("alerts/settings", { [key]: +e.target.value }) },
+      [...new Map([...options, [s[key], options.find(o => o[0] === s[key])?.[1] ?? String(s[key])]])].sort((a, b) => a[0] - b[0])
+        .map(([v, text]) => h("option", { value: v, selected: v === s[key] }, text))));
+  return h("section", {}, h("h2", {}, "Alert me about"),
+    pick("scout_rating", "New objects rated at least", [[0, "0 (all)"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]]),
+    pick("approach_ld", "Asteroids passing within", [0.5, 1, 2, 5, 10].map(v => [v, `${v} lunar distance${v > 1 ? "s" : ""}`])),
+    pick("approach_days", "…in the next", [7, 30, 60, 90].map(v => [v, `${v} days`])),
+    pick("palermo", "Impact risk list, Palermo from", [[-1, "−1 (serious)"], [-2, "−2 (worth watching)"], [-3, "−3"], [-4, "−4 (most)"]]),
+    h("p", { class: "note" }, "The Palermo scale compares an object's risk with the everyday background: 0 equals it, −2 is a hundredth of it. Anything rated 1 or more on the Torino scale is always included."));
+}
+
+function watchList(list) {
+  return h("section", {}, h("h2", {}, "Watched for occultations"),
+    list.length ? table(["Body", "Stars, distance", "Last searched", ""], list.map(w => [
+      { id: w.id, text: w.name }, `mag ${w.gmax}, ${w.near_km} km`,
+      w.searching ? "searching now…" : w.error ? `failed: ${w.error}` : w.computed ? ago(w.computed) : "waiting",
+      { action: () => change("alerts/unwatch", { id: w.id }), label: "remove", title: `Stop watching ${w.name}` }]))
+    : h("p", { class: "note" }, "None yet. Pick an asteroid or moon, open Predict, find its occultations, then press “Watch this body”."));
+}
+
+function deliverySection(sending) {
+  const note = h("span", { class: "note" });
+  const browser = !("Notification" in window) ? h("p", { class: "note" }, "This browser cannot show notifications.")
+    : Notification.permission === "granted" ? h("p", { class: "note" }, "Browser notifications are on while this page is open.")
+    : h("button", { onclick: async () => { await Notification.requestPermission(); overview(); } }, "Turn on browser notifications");
+  const elsewhere = sending.enabled
+    ? h("div", { class: "row" }, h("span", { class: "note" }, `Also sent by ${sending.channels.join(", ")} while the app runs.`),
+      h("button", { onclick: async () => {
+        note.textContent = "Sending…";
+        try {
+          const r = await source.post("alerts/test", {});
+          note.textContent = r.failed.length ? `Not sent by ${r.failed.join(", ")}.` : `Sent by ${r.delivered.join(", ")}.`;
+        } catch (e) { note.textContent = e.message; }
+      } }, "Send a test"), note)
+    : h("p", { class: "note" }, "To get them by Telegram, Discord or email as well, start the app with --send-alerts after setting up a channel; the README in the observatory folder says how.");
+  return h("section", {}, h("h2", {}, "How you hear about them"), browser, elsewhere);
+}
+
+async function showAlerts(token) {
+  const d = await get("alerts");
+  if (token !== state.token) return;
+  showUnread(0);
+  notify(d.alerts);
+  $("#content").replaceChildren(
+    h("section", {}, d.problems.map(p => h("p", { class: "note warn" }, p)),
+      d.alerts.length ? d.alerts.map(alertRow) : h("p", { class: "note" }, "Nothing meets your limits just now.")),
+    watchList(d.watch), alertSettings(d.settings), deliverySection(d.sending), freshness(d));
+  const unread = d.alerts.filter(a => a.new).map(a => a.key);
+  if (unread.length) source.post("alerts/read", { keys: unread }).catch(() => {});
+  if (d.watch.some(w => w.searching)) setTimeout(() => {
+    if (token === state.token && !$("#content").contains(document.activeElement)) overview();
+  }, 15000);
+}
+
+// the count on the Alerts tab, and notifications, while the page is open
+async function checkAlerts() {
+  if (source.snapshot) return;
+  try {
+    const d = await get("alerts");
+    notify(d.alerts);
+    showUnread(!state.id && !state.scout && state.home === "alerts" ? 0 : d.unread);
+  } catch { /* the screen itself reports what is wrong */ }
 }
 
 // ----------------------------------------------------------------- staying live
@@ -544,7 +837,9 @@ async function autoRefresh() {
       if (Date.now() - state.pathLoaded.get(id) > 3600e3) await loadPath(id, e.info, state.t);
     }
     if (token !== state.token) return;
-    if (!state.id) await showComing(token);
+    if (state.scout) return;              // a cloud stays as it is until reopened
+    if (!state.id && state.home === "alerts") return;   // refreshed by checkAlerts and on opening
+    if (!state.id) await HOME[state.home].show(token);
     else if (state.info && state.tab === "analyse") {
       state.cache.clear();
       const info = await describe(state.id);
@@ -643,12 +938,13 @@ $("#date").onchange = e => {
 $("#opt-orbits").onchange = e => { view.options.orbits = e.target.checked; };
 $("#opt-labels").onchange = e => { view.options.labels = e.target.checked; };
 $("#opt-enlarge").onchange = e => { view.options.enlarge = e.target.checked; if (view.mode === "solar" && view.focus !== "planet:10") view.setFocus(view.focus); };
-$("#home").onclick = overview;
+$("#home").onclick = () => overview("coming");
 $("#panel-toggle").onclick = () => {
   const closed = $("#panel").classList.toggle("closed");
   $("#panel-toggle").setAttribute("aria-expanded", String(!closed));
 };
 for (const b of $("#tabs").children) b.onclick = () => setTab(b.dataset.tab);
+for (const b of $("#home-tabs").children) b.onclick = () => overview(b.dataset.home);
 for (const b of $("#views").children) {
   b.onclick = async () => {
     try {
@@ -714,6 +1010,8 @@ async function start() {
     }
     if (source.snapshot) $("#now").textContent = "Saved date";
     overview();
+    checkAlerts();
+    setInterval(checkAlerts, 600e3);
   } catch (e) {
     status(`Could not start: ${e.message}`);
   }

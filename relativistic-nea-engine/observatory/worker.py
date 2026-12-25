@@ -132,8 +132,12 @@ def anomaly_job(des: str) -> dict:
             "wobble": wobble, "outgassing": outgas, "ceiling": ceiling_info, "points": points, "notes": notes}
 
 
-def run(kind: str, ident: str) -> dict:
+def run(kind: str, ident: str, params: dict | None = None) -> dict:
     k, key = bodies.parse(ident)
+    if kind == "occultation":
+        from . import occult
+
+        return occult.predict(ident, progress=progress, **(params or {}))
     if k != "sb":
         raise RuntimeError("this job is only for asteroids and comets")
     if kind == "anomaly":
@@ -148,8 +152,9 @@ def run(kind: str, ident: str) -> dict:
 
 def main() -> None:
     kind, ident, out = sys.argv[1:4]
+    params = json.loads(sys.argv[4]) if len(sys.argv) > 4 else None
     warnings.filterwarnings("ignore", message=".*dubious year.*")
-    result = run(kind, ident)
+    result = run(kind, ident, params)
     tmp = Path(out).with_suffix(".part")
     tmp.write_text(json.dumps(result, default=jsonable).replace("NaN", "null").replace("Infinity", "null"))
     tmp.replace(out)

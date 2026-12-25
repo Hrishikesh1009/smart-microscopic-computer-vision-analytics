@@ -37,6 +37,11 @@
   <button id="panel-toggle" aria-expanded="true" title="Show or hide the panel">Details</button>
   <div id="panel-body">
     <div id="title"></div>
+    <div id="home-tabs" class="tabbar" role="tablist" hidden>
+      <button role="tab" data-home="coming" aria-selected="true">Coming up</button>
+      <button role="tab" data-home="new" aria-selected="false">New asteroids</button>
+      <button role="tab" data-home="alerts" aria-selected="false">Alerts <span id="alert-count" class="badge" hidden></span></button>
+    </div>
     <div id="tabs" role="tablist" hidden>
       <button role="tab" data-tab="analyse" aria-selected="true">Analyse</button>
       <button role="tab" data-tab="track" aria-selected="false">Track</button>

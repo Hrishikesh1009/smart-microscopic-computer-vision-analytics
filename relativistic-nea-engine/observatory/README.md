@@ -1,6 +1,6 @@
 # Observatory
 
-Pick a body, then **track** it in your sky, **analyse** it, **predict** what it will do and check it for **anomalies**, with a to-scale 3-D view. It runs on your own computer and uses the engine in this directory.
+Pick a body, then **track** it in your sky, **analyse** it, **predict** what it will do and check it for **anomalies**, with a to-scale 3-D view. It also finds the **stars** an asteroid will hide, shows **newly spotted asteroids** and raises **alerts**. It runs on your own computer and uses the engine in this directory.
 
 ## Run it
 
@@ -16,7 +16,7 @@ cmake -S . -B build -G Ninja && cmake --build build
 python -m observatory
 ```
 
-It opens `http://127.0.0.1:8000`. Next time, only `. .venv/bin/activate && python -m observatory` is needed. Options: `--port 8080`, `--no-browser`.
+It opens `http://127.0.0.1:8000`. Next time, only `. .venv/bin/activate && python -m observatory` is needed. Options: `--port 8080`, `--no-browser`, `--send-alerts` (see [Alerts](#alerts)).
 
 It needs an internet connection. The first start downloads about 20 MB of ephemeris and Earth-orientation data and takes a minute or so; maps, shape models and catalogue entries are downloaded when first shown and cached in `data/`.
 
@@ -24,12 +24,14 @@ JPL's [fair-use policy](https://ssd-api.jpl.nasa.gov/doc/index.php) allows one A
 
 ## Live data
 
-While the clock shows **now**, the open panel updates once a minute, and every panel built from downloaded data says how old that data is. Downloads are reused for these periods:
+While the clock shows **now**, the open panel updates once a minute (the alerts, every ten minutes), and every panel built from downloaded data says how old that data is. Downloads are reused for these periods:
 
 | Data | Fetched again after |
 |---|---|
 | Antennas in contact (NASA Deep Space Network) | 10 seconds |
 | Close approaches, impact risk, fireballs, small-body orbits, telescope observations, your sky view | 1 hour |
+| Newly spotted objects (JPL Scout) | 15 minutes |
+| Recently confirmed asteroids | 6 hours |
 | Trajectories | 6 hours |
 | Exoplanet archive | 1 day |
 | Star catalogues, maps, data sheets | a week or more; they are fixed releases |
@@ -63,8 +65,8 @@ Type in the search box, click a body in the view, or use the buttons under the s
 | Body | Analyse | Track | Predict | Anomaly |
 |---|---|---|---|---|
 | Planets and our Moon | size, mass, rotation, orbit, current distance | altitude, direction, rise and set | oppositions, conjunctions, elongations, eclipses | no |
-| Other moons | size, orbit | yes | no | no |
-| Asteroids | orbit, physical data, impact risk | yes | close approaches, engine re-integration, 1,000-orbit Monte Carlo | 4-stage pipeline on telescope observations |
+| Other moons | size, orbit | yes | occultations | no |
+| Asteroids | orbit, physical data, impact risk | yes | close approaches, occultations, engine re-integration, 1,000-orbit Monte Carlo | 4-stage pipeline on telescope observations |
 | Comets | orbit, physical data | yes | as for asteroids | the non-gravity accelerations JPL fits |
 | Spacecraft | orbit and distance | yes | from JPL's trajectory | no |
 | Stars | distance, motion, brightness | yes | drift across the sky, closest pass to the Sun | unseen-companion indicators |
@@ -72,7 +74,55 @@ Type in the search box, click a body in the view, or use the buttons under the s
 
 There is no anomaly test for planets, moons or spacecraft: their ephemerides are fitted to ranging and tracking data this app does not hold, so there is nothing independent to test them against.
 
-**Track** uses Greenwich until you enter a location. Your location is rounded to two decimals (about 1 km) and sent to JPL Horizons to compute the view.
+Pluto also has occultations. **Track** uses Greenwich until you enter a location. Your location is rounded to two decimals (about 1 km) and sent to JPL Horizons to compute the view.
+
+## Occultations
+
+An occultation is a body passing in front of a star: for a few moments the star vanishes along a narrow path on the Earth. On the **Predict** tab of an asteroid, a moon (not ours) or Pluto, choose how far ahead (1 to 12 months), the faintest star (magnitude 10 to 15) and how far from you to look, then **Find occultations**. A search takes from about ten seconds to a few minutes.
+
+- **Near you** lists events with the star at least 5° up and the Sun at least 6° below the horizon, with the distance of the shadow's centre and the chance that it covers your spot.
+- **Elsewhere** lists the brightest observable ones anywhere.
+- **path** draws the shadow on the globe: its centre, its edges and the 1σ uncertainty.
+
+The orbit is JPL's, the stars are Gaia DR4, and the uncertainty is the one JPL states. The body is treated as a sphere. Your location is used only on your computer for this.
+
+Checked against six observed occultations by Apophis (2021 and 2022), the predicted times were within 0.09 s and the path within 260 m. JPL's current orbit was fitted using observations that include these, so this shows that the calculation is right, not how good a prediction made beforehand would be. For a body a few hundred metres across, an error of that size is as wide as the body: three of the six observed chords fell just outside the model sphere.
+
+Treat a prediction as a lead. Before travelling to one, check it against a specialist service.
+
+## New asteroids
+
+The **New asteroids** tab, next to "Coming up" on the start screen, has two lists:
+
+- **Awaiting confirmation:** objects from JPL Scout, with its 0 to 4 impact rating, closest pass and size. **view** draws each of Scout's sample positions as a dot, and some of the possible orbits, carried to the present by this engine's integrator. A sample that would have hit the Earth at a time now past is reported as past, not as a danger.
+- **Confirmed in the last 30 days:** near-Earth asteroids from JPL's database. Pick one for all four tabs.
+
+A handful of observations does not fix an orbit. The share of sample orbits that hit is not an impact probability, and most alarming objects turn out harmless within a day or two.
+
+On two Scout objects, the sample positions drawn here typically agree with Scout's own to within half an arcminute on the sky and 0.1% in distance.
+
+## Alerts
+
+The **Alerts** tab collects what passes your limits; the number on the tab counts what you have not seen.
+
+| Source | Default limit |
+|---|---|
+| Newly spotted objects updated in the last 4 days | impact rating 2 or more |
+| Close approaches in the next 30 days | within 1 lunar distance |
+| JPL's impact risk list | Palermo −2 or more, or Torino 1 or more |
+| Occultations of watched bodies, next 45 days | within the distance you searched with |
+
+To watch a body, find its occultations and press **Watch this body** (five bodies at most). It is searched again every week.
+
+Browser notifications work while the page is open. Alerts can also go to Telegram, Discord or email while the app runs. Set the variables for the channels you want in the terminal that starts the app, then add `--send-alerts`:
+
+| Channel | Environment variables |
+|---|---|
+| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| Discord | `DISCORD_WEBHOOK_URL` |
+| Email | `SMTP_HOST`, `ALERT_EMAIL_TO`, and if needed `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_EMAIL_FROM` |
+
+Keep tokens and passwords out of the repository. The app checks hourly, sends each alert once (again if a rating or probability doubles), and never sends your coordinates (an occultation alert does say how far the shadow passes from your site). Without `--send-alerts` nothing is sent anywhere. Limits, the watch list and what has been read are kept in `data/observatory/alerts/`.
 
 ## How accurate it is
 
@@ -108,9 +158,10 @@ A flag from the anomaly tab is a lead to check, not a discovery. Chance, a star-
 |---|---|
 | `server.py`, `jobs.py`, `worker.py` | local JSON API; heavy work in separate processes |
 | `bodies.py`, `actions.py`, `smallbody.py` | the four tabs and the 3-D paths |
+| `occult.py`, `scout.py`, `alerts.py` | occultations, newly spotted objects, alerts |
 | `jpl.py`, `solar.py`, `stars.py`, `exo.py`, `events.py`, `dsn.py`, `net.py` | data sources, constants, events, caching |
 | `web/` | three.js viewer, charts and panels |
 
-The server listens on this computer only. `--host` can open it to your network; it has no password, so do that only on a network you trust.
+The server listens on this computer only. `--host` can open it to your network; it has no password, so do that only on a network you trust. Alert settings, the watch list and test messages can be changed only from the computer running the app.
 
 Tests: `python -m pytest tests/test_observatory.py` (tests that need a data service are skipped when it cannot be reached).

@@ -24,7 +24,7 @@ const today = () => source.start ?? tFromUnix(Date.now() / 1000);
 
 const state = { t: today(), playing: false, direction: 1, rate: 86400, live: !source.snapshot,
   id: null, tab: "analyse", info: null, cache: new Map(), pinned: new Map(), solarCentre: null, pathTimes: new Map(),
-  site: null, token: 0 };
+  pathLoaded: new Map(), site: null, token: 0 };
 
 const view = new View($("#view"), $("#labels"), id => select(id));
 
@@ -32,6 +32,38 @@ function status(text) { $("#status").textContent = text || ""; }
 
 async function get(path, params) {
   return source.get(path, params);
+}
+
+// ------------------------------------------------------------------ freshness
+function ago(unix) {
+  const s = Math.max(0, Date.now() / 1000 - unix);
+  return s < 90 ? "just now" : s < 5400 ? `${Math.round(s / 60)} min ago` : s < 129600 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} days ago`;
+}
+
+function freshness(d) {
+  if (source.snapshot || !d.as_of) return "";
+  return h("p", { class: d.old_copy ? "note warn" : "note" }, d.old_copy
+    ? `A data service could not be reached, so some of this is from a copy downloaded ${ago(d.as_of)}.`
+    : `Source data downloaded ${ago(d.as_of)}.`);
+}
+
+// what NASA's antennas are receiving from and sending to, as they report it
+const contact = () => source.snapshot ? Promise.resolve(null) : get("contact").catch(e => ({ error: e.message }));
+const linkWay = l => l.receiving && l.sending ? "both ways" : l.receiving ? "receiving" : "sending";
+const rate = v => !v ? "—" : v >= 1e6 ? `${(v / 1e6).toFixed(1)} Mb/s` : v >= 1e3 ? `${(v / 1e3).toFixed(1)} kb/s` : `${Math.round(v)} b/s`;
+
+function contactSection(c, id) {
+  if (!c) return "";
+  const title = h("h2", {}, id ? "Radio contact right now" : "Spacecraft talking to Earth right now");
+  if (c.error) return h("section", {}, title, h("p", { class: "note warn" }, `NASA's antenna feed is not available: ${c.error}`));
+  const links = id ? c.links.filter(l => l.id === id) : c.links;
+  const stalled = c.time && Date.now() / 1000 - c.time > 300;
+  return h("section", {}, title,
+    links.length ? table(id ? ["Antenna", "Link", "Data rate"] : ["Spacecraft", "Antenna", "Link", "Data rate"],
+      links.map(l => [...(id ? [] : [{ id: l.id, text: l.name }]), `${l.site} ${l.dish}`, linkWay(l), rate(l.rate_bps)]))
+      : h("p", { class: "note" }, id ? "No NASA Deep Space Network antenna is in contact with it just now." : "No antenna reports a spacecraft signal just now."),
+    h("p", { class: stalled ? "note warn" : "note" }, stalled ? `NASA's feed has not updated since ${ago(c.time)}.`
+      : `Reported by the antennas of NASA's Deep Space Network${c.time ? `, ${ago(c.time)}` : ""}.`));
 }
 
 // ------------------------------------------------------------------- loading
@@ -55,6 +87,7 @@ async function loadPath(id, info, t) {
     view.pending--;
   }
   state.pathTimes.set(id, t);
+  state.pathLoaded.set(id, Date.now());
   view.setPath(id, path, info);
   return path;
 }
@@ -276,7 +309,8 @@ function tabAnalyse() {
       g.note ? h("p", { class: "note" }, g.note) : null)),
     ...(info.sheet ? [h("details", {}, h("summary", {}, "JPL's full data sheet"), h("pre", { class: "sheet" }, info.sheet))] : []),
     h("p", { class: "note" }, `Time-dependent values are for ${utcText(info.t)}. `,
-      !source.snapshot && Math.abs(info.t - state.t) > 1 ? h("button", { class: "go", onclick: () => select(info.id) }, "update to the view time") : null));
+      !source.snapshot && Math.abs(info.t - state.t) > 1 ? h("button", { class: "go", onclick: () => select(info.id) }, "update to the view time") : null),
+    freshness(info));
 }
 
 // ---------------------------------------------------------------------- track
@@ -299,16 +333,17 @@ function siteControls(refresh) {
     h("p", { class: "note" }, source.privacy));
 }
 
-async function tabTrack() {
+async function tabTrack(quiet) {
   const c = $("#content"), id = state.id, token = state.token;
-  c.replaceChildren(h("p", { class: "note" }, "Computing the view from your site…"));
+  if (quiet !== true) c.replaceChildren(h("p", { class: "note" }, "Computing the view from your site…"));
   const params = { id, unix: Math.round(unixFromT(state.t)) };
   if (state.site) Object.assign(params, state.site);
-  let d;
+  let d, radio;
   try {
-    d = await get("track", params);
+    [d, radio] = await Promise.all([get("track", params), id.startsWith("sc:") ? contact() : null]);
   } catch (e) {
-    if (token === state.token && state.tab === "track") c.replaceChildren(siteControls(tabTrack), h("p", { class: "error" }, e.message));
+    if (quiet === true) status(`Could not update: ${e.message}`);
+    else if (token === state.token && state.tab === "track") c.replaceChildren(siteControls(tabTrack), h("p", { class: "error" }, e.message));
     return;
   }
   if (token !== state.token || state.tab !== "track") return;
@@ -334,10 +369,11 @@ async function tabTrack() {
   });
   c.replaceChildren(
     siteControls(tabTrack),
-    h("p", { class: "note" }, `For ${d.site.name}: ${d.site.lat}°, ${d.site.lon}°, at ${d.series[0].utc.replace("T", " ").replace("Z", " UTC")}.`),
+    h("p", { class: "note" }, `For ${d.site.name}: ${d.site.lat}°, ${d.site.lon}°, at ${d.now.utc.replace("T", " ").replace("Z", " UTC")}.`),
     h("div", { class: "stats" },
       stat("Altitude", `${n.el.toFixed(1)}°`), stat("Direction", `${COMPASS[Math.round(n.az / 22.5) % 16]} ${n.az.toFixed(0)}°`),
       stat("Now", up ? `up, ${sky}` : "below horizon")),
+    contactSection(radio, id),
     h("section", {}, h("h2", {}, "Path across your sky, next 24 hours")),
   );
   skyDome(c, d.series, "Sky path over the next 24 hours");
@@ -347,7 +383,7 @@ async function tabTrack() {
   c.append(h("section", {}, h("h2", {}, "Rise and set"), d.events.length ? table(["UTC", "Your time", ""], d.events.map(e => [e.utc.slice(5, 16).replace("T", " "),
     new Date(e.utc).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }), e.name])) : h("p", { class: "note" }, up ? "Stays above the horizon all day." : "Does not rise in this period.")),
     h("section", {}, h("h2", {}, "Position"), table(null, rows, "facts")),
-    h("p", { class: "note" }, d.source + "."), d.note ? h("p", { class: "note" }, d.note) : "");
+    h("p", { class: "note" }, d.source + "."), d.note ? h("p", { class: "note" }, d.note) : "", freshness(d));
 }
 
 // -------------------------------------------------------------------- predict
@@ -362,7 +398,7 @@ async function tabPredict() {
     return;
   }
   if (token !== state.token || state.tab !== "predict") return;
-  c.replaceChildren(...jobBlocks(id, d.jobs), ...sections(d.sections));
+  c.replaceChildren(...jobBlocks(id, d.jobs), ...sections(d.sections), freshness(d));
 }
 
 async function tabAnomaly() {
@@ -378,7 +414,7 @@ async function tabAnomaly() {
   if (token !== state.token || state.tab !== "anomaly") return;
   c.replaceChildren(
     d.verdict ? h("p", { class: `verdict ${d.flags.length ? "flag" : d.sections.length ? "" : "neutral"}` }, d.verdict) : "",
-    ...jobBlocks(id, d.jobs), ...sections(d.sections));
+    ...jobBlocks(id, d.jobs), ...sections(d.sections), freshness(d));
 }
 
 // ----------------------------------------------------------------------- jobs
@@ -430,6 +466,7 @@ const renderJob = {
       ...r.notes.map(n => h("p", { class: "note warn" }, n)));
   },
   anomaly(out, r) {
+    if (r.computed && !source.snapshot) out.append(h("p", { class: "note" }, `Computed ${ago(r.computed)}.`));
     const flagged = r.verdict.startsWith("Candidate") || r.verdict.startsWith("Inconclusive");
     out.append(h("p", { class: `verdict ${flagged ? "flag" : ""}` }, r.verdict));
     const s = r.summary;
@@ -476,13 +513,56 @@ async function overview() {
   $("#title").replaceChildren(h("h1", {}, "What's coming up"), h("p", {}, "Pick anything in the view, or search above."));
   $("#content").replaceChildren(h("p", { class: "note" }, "Fetching from JPL…"));
   try {
-    const d = await get("upcoming");
-    if (token !== state.token) return;
-    $("#content").replaceChildren(...(d.sections.length ? sections(d.sections) : [h("p", { class: "note" }, "JPL's services could not be reached just now.")]));
+    await showComing(token);
   } catch (e) {
     if (token === state.token) $("#content").replaceChildren(h("p", { class: "error" }, e.message));
   }
 }
+
+async function showComing(token) {
+  const [d, radio] = await Promise.all([get("upcoming"), contact()]);
+  if (token !== state.token) return;
+  $("#content").replaceChildren(contactSection(radio),
+    ...(d.sections.length ? sections(d.sections) : [h("p", { class: "note" }, "JPL's services could not be reached just now.")]),
+    freshness(d));
+}
+
+// ----------------------------------------------------------------- staying live
+// While the clock shows the present, bring the open panel up to date once a minute.
+// The server decides what needs downloading again.
+let refreshedAt = Date.now(), refreshingPanel = false;
+async function autoRefresh() {
+  if (source.snapshot || refreshingPanel || document.hidden || !state.live || Date.now() - refreshedAt < 60000) return;
+  const active = document.activeElement;
+  if ($("#content").contains(active) && /^(INPUT|SELECT)$/.test(active.tagName)) return;   // being typed into
+  refreshingPanel = true;
+  refreshedAt = Date.now();
+  const c = $("#content"), token = state.token, scroll = c.scrollTop;
+  const open = [...c.querySelectorAll("details")].map(x => x.open);
+  try {
+    for (const [id, e] of view.extra) {                  // trajectories, hourly
+      if (Date.now() - state.pathLoaded.get(id) > 3600e3) await loadPath(id, e.info, state.t);
+    }
+    if (token !== state.token) return;
+    if (!state.id) await showComing(token);
+    else if (state.info && state.tab === "analyse") {
+      state.cache.clear();
+      const info = await describe(state.id);
+      if (token !== state.token || state.tab !== "analyse") return;
+      state.info = info;
+      tabAnalyse();
+    } else if (state.info && state.tab === "track") await tabTrack(true);
+    else return;          // predictions and anomaly results stay as they are until reopened
+    c.querySelectorAll("details").forEach((x, i) => { x.open = open[i] || false; });
+    c.scrollTop = scroll;
+  } catch (e) {
+    status(`Could not update: ${e.message}`);
+  } finally {
+    refreshingPanel = false;
+  }
+}
+setInterval(autoRefresh, 5000);
+document.addEventListener("visibilitychange", autoRefresh);
 
 // ---------------------------------------------------------------------- search
 let searchTimer = null, searchToken = 0, results = [], active = -1;

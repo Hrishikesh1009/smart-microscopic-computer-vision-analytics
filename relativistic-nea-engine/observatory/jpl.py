@@ -35,7 +35,7 @@ def _horizons_message(text: str) -> str:
     return "JPL Horizons returned no ephemeris for this request"
 
 
-def horizons(params: dict, *, max_age_h: float = 24.0) -> str:
+def horizons(params: dict, *, max_age_h: float = 1.0) -> str:
     q = {"format": "text", "CSV_FORMAT": "YES", **params}
     return net.fetch(HORIZONS, q, max_age_h=max_age_h, suffix="txt", check=_ok, timeout=180).decode()
 
@@ -60,7 +60,7 @@ def _limits(message: str) -> tuple[float | None, float | None]:
 def _vector_query(command: str, center: str, extra: dict) -> tuple[np.ndarray, np.ndarray]:
     text = horizons({"COMMAND": f"'{command}'", "EPHEM_TYPE": "VECTORS", "CENTER": f"'{center}'",
                      "OUT_UNITS": "KM-S", "REF_PLANE": "ECLIPTIC", "REF_SYSTEM": "ICRF", "VEC_TABLE": "2",
-                     "TIME_TYPE": "TDB", **extra}, max_age_h=24 * 7)
+                     "TIME_TYPE": "TDB", **extra}, max_age_h=6)
     rows = _table(text)
     t = np.array([float(r[0]) - JD_J2000 for r in rows])
     s = np.array([[float(x) for x in r[2:8]] for r in rows])
@@ -121,7 +121,7 @@ def observer(command: str, lon: float, lat: float, height_m: float, start: str, 
     text = horizons({"COMMAND": f"'{command}'", "EPHEM_TYPE": "OBSERVER", "CENTER": "'coord@399'",
                      "SITE_COORD": f"'{lon:.4f},{lat:.4f},{height_m / 1000:.3f}'", "START_TIME": f"'{start}'",
                      "STOP_TIME": f"'{stop}'", "STEP_SIZE": f"'{step}'", "QUANTITIES": "'1,2,4,9,19,20,21,23,24,29'",
-                     "ANG_FORMAT": "DEG", "APPARENT": "REFRACTED"}, max_age_h=24)
+                     "ANG_FORMAT": "DEG", "APPARENT": "REFRACTED"}, max_age_h=1)
     head = text.split("$$SOE")[0].rstrip().splitlines()
     names = next(line for line in reversed(head) if "Date__(UT)" in line)
     names = [c.strip() for c in next(csv.reader([names]))]
@@ -151,7 +151,7 @@ def lookup(text: str, group: str = "") -> list[dict]:
 
 
 def sbdb(sstr: str, **extra) -> dict:
-    return net.get_json(SBDB, {"sstr": sstr, **extra}, max_age_h=24)
+    return net.get_json(SBDB, {"sstr": sstr, **extra}, max_age_h=1)
 
 
 def sbdb_full(designation: str) -> dict:
@@ -159,7 +159,7 @@ def sbdb_full(designation: str) -> dict:
 
 
 def close_approaches(**params) -> list[dict]:
-    d = net.get_json(CAD, params, max_age_h=12)
+    d = net.get_json(CAD, params, max_age_h=1)
     fields = d.get("fields", [])
     return [dict(zip(fields, row)) for row in d.get("data", [])]
 
@@ -167,9 +167,9 @@ def close_approaches(**params) -> list[dict]:
 def sentry(designation: str | None = None, **params) -> dict:
     if designation:
         params["des"] = designation
-    return net.get_json(SENTRY, params, max_age_h=12)
+    return net.get_json(SENTRY, params, max_age_h=1)
 
 
 def fireballs(limit: int = 30) -> list[dict]:
-    d = net.get_json(FIREBALL, {"limit": limit, "req-loc": "true"}, max_age_h=12)
+    d = net.get_json(FIREBALL, {"limit": limit, "req-loc": "true"}, max_age_h=1)
     return [dict(zip(d.get("fields", []), row)) for row in d.get("data", [])]

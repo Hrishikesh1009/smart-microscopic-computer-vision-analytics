@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 import warnings
 from pathlib import Path
 
@@ -32,7 +33,11 @@ def jsonable(x):
 def observations(des: str) -> tuple[astrometry.ObservationSet, list[str]]:
     notes = []
     eop, eph = engine.eop_table(), engine.ephemeris()
-    rows = ingest.fetch_observations(des)
+    rows = ingest.fetch_observations(des, max_age_h=1.0)
+    saved = (ingest.DATA / f"obs/{des}_ades.json").stat().st_mtime
+    if time.time() - saved > 3700:
+        notes.append("The Minor Planet Center could not be reached: these observations were downloaded on "
+                     f"{time.strftime('%d %b %Y %H:%M UTC', time.gmtime(saved))}.")
     usable = sorted((r for r in rows if r.get("obstime") and r["obstime"] >= FIRST_DATE), key=lambda r: r["obstime"])
     older = sum(1 for r in rows if r.get("obstime") and r["obstime"] < FIRST_DATE)
     if older:
@@ -41,7 +46,7 @@ def observations(des: str) -> tuple[astrometry.ObservationSet, list[str]]:
         notes.append(f"Only the most recent {MAX_OPTICAL:,} of {len(usable):,} observations were used.")
         usable = usable[-MAX_OPTICAL:]
     obs = astrometry.optical_observations(usable, ingest.fetch_obscodes(), eop, eph)
-    radar = ingest.fetch_radar(des)
+    radar = ingest.fetch_radar(des, max_age_h=1.0)
     if int(radar.get("count", 0)):
         i = radar["fields"].index("epoch")
         radar = radar | {"data": [r for r in radar["data"] if r[i] >= FIRST_DATE]}

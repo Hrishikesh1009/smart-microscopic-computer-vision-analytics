@@ -142,3 +142,53 @@ def test_jpl_api_requests_take_turns(observatory, monkeypatch):
     for t in threads:
         t.join()
     assert max(most) == 1
+
+
+def test_antenna_feed_keeps_only_live_spacecraft_signals():
+    from observatory import dsn
+
+    feed = b"""<dsn><station name="gdscc" friendlyName="Goldstone"/>
+      <dish name="DSS24">
+        <upSignal active="true" spacecraft="JWST" spacecraftID="-170" dataRate="0"/>
+        <downSignal active="true" spacecraft="JWST" spacecraftID="-170" dataRate="28000000"/>
+        <downSignal active="true" spacecraft="JWST" spacecraftID="-170" dataRate="40000"/>
+        <downSignal active="false" spacecraft="MMX" spacecraftID="-239" dataRate="10"/>
+        <downSignal active="true" spacecraft="DSN" spacecraftID="-99" dataRate="10"/>
+        <target name="JWST" downlegRange="-1"/>
+      </dish><timestamp>1798178095000</timestamp></dsn>"""
+    out = dsn.parse(feed, {"jwst": "James Webb Space Telescope"})
+    assert out["time"] == 1798178095.0
+    assert out["links"] == [{"id": "sc:-170", "name": "James Webb Space Telescope", "site": "Goldstone",
+                             "dish": "DSS24", "receiving": True, "sending": True, "rate_bps": 28000000.0,
+                             "range_km": None}]
+
+
+def test_saved_copy_is_reported_as_old_and_not_retried_at_once(tmp_path, monkeypatch):
+    import os
+    import time
+
+    from nea_engine import ingest
+    from observatory import net
+
+    calls = []
+
+    def answer(method, url, **kw):
+        calls.append(url)
+        if len(calls) > 1:
+            raise OSError("service down")
+        return type("R", (), {"content": b"{}"})()
+
+    monkeypatch.setattr(ingest, "DATA", tmp_path)
+    monkeypatch.setattr(ingest, "request", answer)
+    url = "https://example.invalid/live"
+    with net.record() as seen:
+        net.fetch(url, max_age_h=1.0)
+    assert [late for _, late in seen] == [False]
+
+    saved = next(tmp_path.rglob("*.json"))
+    os.utime(saved, (time.time() - 7200, time.time() - 7200))
+    for _ in range(2):
+        with net.record() as seen:
+            assert net.fetch(url, max_age_h=1.0) == b"{}"
+        assert [late for _, late in seen] == [True]
+    assert len(calls) == 2          # one download, one failed refresh, then left alone

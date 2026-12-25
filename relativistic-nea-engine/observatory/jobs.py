@@ -11,7 +11,7 @@ import time
 from . import ROOT, net
 
 KINDS = ("anomaly", "check", "uncertainty")
-MAX_AGE_S = 24 * 3600
+MAX_AGE_S = 3600           # then recompute from newly downloaded observations
 _slots = threading.Semaphore(2)
 _lock = threading.Lock()
 _jobs: dict[str, dict] = {}
@@ -73,5 +73,5 @@ def status(key: str) -> dict:
         raise KeyError("no such job")
     out = dict(job)
     if job["status"] == "done":
-        out["result"] = json.loads(_path(key).read_text())
+        out["result"] = json.loads(_path(key).read_text()) | {"computed": _path(key).stat().st_mtime}
     return out

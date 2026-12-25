@@ -18,7 +18,7 @@ HABITABLE = {"inner": (1.107, 1.332e-4, 1.58e-8, -8.308e-12, -1.931e-15),     # 
 
 
 def query(adql: str) -> list[dict]:
-    return net.get_json(TAP, {"query": adql, "format": "json"}, max_age_h=24 * 7)
+    return net.get_json(TAP, {"query": adql, "format": "json"}, max_age_h=24)
 
 
 def _quote(text: str) -> str:

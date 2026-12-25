@@ -14,7 +14,7 @@ import numpy as np
 
 from nea_engine import core, engine, ingest
 
-from . import actions, bodies, jobs, net, smallbody, solar, stars
+from . import actions, bodies, dsn, jobs, net, smallbody, solar, stars
 from .worker import jsonable
 
 WEB = Path(__file__).parent / "web"
@@ -78,6 +78,8 @@ def api(path: str, q: dict):
         return actions.anomaly(q["id"])
     if path == "/api/upcoming":
         return actions.upcoming()
+    if path == "/api/contact":
+        return dsn.now()
     if path == "/api/sky":
         return stars.sky()
     if path == "/api/neighbourhood":
@@ -143,7 +145,11 @@ class Handler(BaseHTTPRequestHandler):
 
         def work():
             if url.path.startswith("/api/"):
-                return self._json(200, api(url.path, q))
+                with net.record() as seen:
+                    out = api(url.path, q)
+                if seen:                       # how old the changing data behind this answer is
+                    out = out | {"as_of": min(got for got, _ in seen), "old_copy": any(late for _, late in seen)}
+                return self._json(200, out)
             m = re.fullmatch(r"/textures/([a-z]+)\.jpg", url.path)
             if m:
                 file = solar.texture(m[1])

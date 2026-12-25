@@ -18,9 +18,25 @@ python -m observatory
 
 It opens `http://127.0.0.1:8000`. Next time, only `. .venv/bin/activate && python -m observatory` is needed. Options: `--port 8080`, `--no-browser`.
 
-It needs an internet connection. The first start downloads about 20 MB of ephemeris and Earth-orientation data and takes a minute or so; maps, shape models and catalogue entries are downloaded when first shown and then cached in `data/`.
+It needs an internet connection. The first start downloads about 20 MB of ephemeris and Earth-orientation data and takes a minute or so; maps, shape models and catalogue entries are downloaded when first shown and cached in `data/`.
 
 JPL's [fair-use policy](https://ssd-api.jpl.nasa.gov/doc/index.php) allows one API request at a time, which the app does, and asks automated clients to give contact details. To send yours with each request, start it as `NEA_CONTACT=you@example.com python -m observatory`. Nothing about you is sent unless you set it, apart from a location you enter for tracking.
+
+## Live data
+
+While the clock shows **now**, the open panel updates once a minute, and every panel built from downloaded data says how old that data is. Downloads are reused for these periods:
+
+| Data | Fetched again after |
+|---|---|
+| Antennas in contact (NASA Deep Space Network) | 10 seconds |
+| Close approaches, impact risk, fireballs, small-body orbits, telescope observations, your sky view | 1 hour |
+| Trajectories | 6 hours |
+| Exoplanet archive | 1 day |
+| Star catalogues, maps, data sheets | a week or more; they are fixed releases |
+
+The antenna list is what NASA's antennas report they are doing. It comes from the feed behind "DSN Now", which NASA does not document for other programs, so it may stop working. Everything else is calculated from orbits and catalogues fitted to earlier measurements: current, but not a live signal from the object.
+
+If a service cannot be reached, the app serves its last copy, says so on the panel and waits five minutes before trying again.
 
 ## A read-only copy for sharing
 
@@ -92,7 +108,7 @@ A flag from the anomaly tab is a lead to check, not a discovery. Chance, a star-
 |---|---|
 | `server.py`, `jobs.py`, `worker.py` | local JSON API; heavy work in separate processes |
 | `bodies.py`, `actions.py`, `smallbody.py` | the four tabs and the 3-D paths |
-| `jpl.py`, `solar.py`, `stars.py`, `exo.py`, `events.py`, `net.py` | data sources, constants, events, caching |
+| `jpl.py`, `solar.py`, `stars.py`, `exo.py`, `events.py`, `dsn.py`, `net.py` | data sources, constants, events, caching |
 | `web/` | three.js viewer, charts and panels |
 
 The server listens on this computer only. `--host` can open it to your network; it has no password, so do that only on a network you trust.

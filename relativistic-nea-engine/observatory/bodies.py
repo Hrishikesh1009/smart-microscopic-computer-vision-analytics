@@ -291,7 +291,7 @@ def _small(des: str, t: float) -> dict:
 def _spacecraft(key: str, t: float) -> dict:
     sheet = data_sheet(key)
     m = re.search(r"Target body name: (.*?)\s*\{", jpl.horizons({"COMMAND": f"'{key}'", "EPHEM_TYPE": "VECTORS",
-                  "CENTER": "'500@10'", "TLIST": f"'{_covered(key, t) + jpl.JD_J2000:.6f}'"}, max_age_h=24))
+                  "CENTER": "'500@10'", "TLIST": f"'{_covered(key, t) + jpl.JD_J2000:.6f}'"}, max_age_h=6))
     name = re.sub(r"\s*\((?:spacecraft|-?\d+)\)", "", m[1]).strip() if m else f"Spacecraft {key}"
     used = _covered(key, t)
     _, s = jpl.vectors_at(key, "500@10", np.array([used]))

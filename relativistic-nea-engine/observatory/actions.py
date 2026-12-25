@@ -49,6 +49,9 @@ def track(ident: str, lat: float | None, lon: float | None, height: float = 0.0,
     start = now.replace(second=0, microsecond=0, minute=now.minute // 10 * 10)
     stamps = [start + timedelta(minutes=10 * i) for i in range(145)]
     window = [start.strftime("%Y-%m-%d %H:%M"), stamps[-1].strftime("%Y-%m-%d %H:%M"), "10m"]
+    # "now" is to the minute: the same ten minutes again in one-minute steps
+    minute = now.minute % 10
+    close = [window[0], stamps[1].strftime("%Y-%m-%d %H:%M"), "1m"]
 
     def horizons_series(command):
         rows = jpl.observer(command, site["lon"], site["lat"], site["height"], *window)
@@ -56,9 +59,15 @@ def track(ident: str, lat: float | None, lon: float | None, height: float = 0.0,
             r["utc"] = _iso_horizons(r["utc"])
         return rows
 
+    def horizons_now(command):
+        rows = jpl.observer(command, site["lon"], site["lat"], site["height"], *close)
+        row = rows[min(minute, len(rows) - 1)]
+        return row | {"utc": _iso_horizons(row["utc"])}
+
     note = None
     if kind in ("planet", "moon", "sb", "sc"):
         series = horizons_series(bodies.command_for(ident))
+        current = horizons_now(bodies.command_for(ident))
         source = "JPL Horizons, apparent topocentric place with refraction"
     else:
         times = [s.strftime("%Y-%m-%d %H:%M:%S") for s in stamps]
@@ -74,14 +83,18 @@ def track(ident: str, lat: float | None, lon: float | None, height: float = 0.0,
         series = stars.observe(a, site["lon"], site["lat"], site["height"], times)
         for row, s in zip(series, stamps):
             row["utc"] = s.strftime("%Y-%m-%dT%H:%MZ")
+        exact = start + timedelta(minutes=minute)
+        current = stars.observe(a, site["lon"], site["lat"], site["height"], [exact.strftime("%Y-%m-%d %H:%M:%S")])[0]
+        current["utc"] = exact.strftime("%Y-%m-%dT%H:%MZ")
     sun = series if ident == "planet:10" else horizons_series("10")
     if not series:
         raise net.UpstreamError("no positions were returned for this time")
     sun_el = [s["el"] for s in sun[:len(series)]]
+    sun_now = current if ident == "planet:10" else horizons_now("10")
     return {"site": site, "source": source, "note": note,
             "series": [{"utc": s["utc"], "az": round(s["az"], 3), "el": round(s["el"], 3), "sun_el": round(e, 2)}
                        for s, e in zip(series, sun_el)],
-            "now": series[0] | {"sun_el": sun_el[0]},
+            "now": current | {"sun_el": sun_now["el"]},
             "events": _horizon_events(series, LIMB.get(ident, 0.0))}
 
 

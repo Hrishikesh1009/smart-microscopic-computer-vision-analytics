@@ -22,6 +22,13 @@ It needs an internet connection. The first start downloads about 20 MB of epheme
 
 JPL's [fair-use policy](https://ssd-api.jpl.nasa.gov/doc/index.php) allows one API request at a time, which the app does, and asks automated clients to give contact details. To send yours with each request, start it as `NEA_CONTACT=you@example.com python -m observatory`. Nothing about you is sent unless you set it, apart from a location you enter for tracking.
 
+## A read-only copy for sharing
+
+With the app running, `python observatory/snapshot.py OUTPUT_DIR` saves a static copy that any web host can serve:
+the planets, the major moons and the quick-pick bodies, at the day it is made and at Apophis's 2029 pass, seen from
+Greenwich. It cannot look up other bodies or compute anything new, and moons and spacecraft are only approximate away
+from those two dates.
+
 ## Choose a body
 
 Type in the search box, click a body in the view, or use the buttons under the search box.

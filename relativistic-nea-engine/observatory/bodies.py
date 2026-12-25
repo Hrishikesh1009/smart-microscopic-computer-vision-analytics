@@ -152,7 +152,7 @@ def _now_rows(helio_km: np.ndarray, vel_km_s: np.ndarray, t: float) -> list:
     from_earth = float(np.linalg.norm(helio_km - earth))
     return [("Distance from the Sun", num(np.linalg.norm(helio_km) / jpl.AU_KM, "au", 7)),
             ("Distance from Earth", f"{from_earth:,.0f} km" if from_earth < 3e6 else
-             f"{num(from_earth / jpl.AU_KM, 'au', 7)}  ({num(from_earth, 'km', 9)})"),
+             f"{num(from_earth / jpl.AU_KM, 'au', 7)}  ({from_earth:,.0f} km)"),
             ("One-way light time", _duration(from_earth / 299792.458)),
             ("Speed relative to the Sun", num(np.linalg.norm(vel_km_s), "km/s", 5))]
 

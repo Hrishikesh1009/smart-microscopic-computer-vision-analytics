@@ -18,9 +18,11 @@ const J2000_UNIX = 10957.5 * 86400;            // 2000-01-01 12:00 in Unix secon
 const TDB_MINUS_UTC = 69.184;
 const tFromUnix = u => (u + TDB_MINUS_UTC - J2000_UNIX) / 86400;
 const unixFromT = t => t * 86400 + J2000_UNIX - TDB_MINUS_UTC;
-const T_MIN = tFromUnix(Date.UTC(1990, 1, 1) / 1000), T_MAX = tFromUnix(Date.UTC(2099, 11, 1) / 1000);
+// a saved snapshot covers a shorter span and starts on the day it was made
+const [T_MIN, T_MAX] = source.range || [tFromUnix(Date.UTC(1990, 1, 1) / 1000), tFromUnix(Date.UTC(2099, 11, 1) / 1000)];
+const today = () => source.start ?? tFromUnix(Date.now() / 1000);
 
-const state = { t: tFromUnix(Date.now() / 1000), playing: false, direction: 1, rate: 86400, live: true,
+const state = { t: today(), playing: false, direction: 1, rate: 86400, live: !source.snapshot,
   id: null, tab: "analyse", info: null, cache: new Map(), pinned: new Map(), solarCentre: null, pathTimes: new Map(),
   site: null, token: 0 };
 
@@ -36,7 +38,9 @@ async function get(path, params) {
 async function loadSolar(t) {
   state.solarCentre = t;
   try {
-    view.setSolar(await get("solar", { t: t.toFixed(2) }));
+    const data = await get("solar", { t: t.toFixed(2) });
+    view.setSolar(data);
+    if (data.centre !== undefined) state.solarCentre = data.centre;
   } catch (e) {
     status(`Planet positions: ${e.message}`);
   }
@@ -230,9 +234,11 @@ function cellNode(cell) {
   if (cell === null || cell === undefined) return "—";
   if (typeof cell === "object") {
     if ("t" in cell) {
-      return cell.t < T_MIN || cell.t > T_MAX ? h("span", { class: "note", title: "The 3-D view covers 1990 to 2099" }, "—")
+      const outside = cell.t < T_MIN || cell.t > T_MAX || (cell.id && source.has && !source.has(cell.id));
+      return outside ? h("span", { class: "note", title: source.snapshot ? "Not in this snapshot" : "The 3-D view covers 1990 to 2099" }, "—")
         : h("button", { class: "go", title: "Show this moment in the 3-D view", onclick: () => showAt(cell) }, "view");
     }
+    if ("id" in cell && source.has && !source.has(cell.id)) return cell.text;
     if ("id" in cell) return h("a", { class: "pick", tabindex: "0", onclick: () => select(cell.id), onkeydown: e => e.key === "Enter" && select(cell.id) }, cell.text);
   }
   return String(cell);
@@ -270,13 +276,14 @@ function tabAnalyse() {
       g.note ? h("p", { class: "note" }, g.note) : null)),
     ...(info.sheet ? [h("details", {}, h("summary", {}, "JPL's full data sheet"), h("pre", { class: "sheet" }, info.sheet))] : []),
     h("p", { class: "note" }, `Time-dependent values are for ${utcText(info.t)}. `,
-      Math.abs(info.t - state.t) > 1 ? h("button", { class: "go", onclick: () => select(info.id) }, "update to the view time") : null));
+      !source.snapshot && Math.abs(info.t - state.t) > 1 ? h("button", { class: "go", onclick: () => select(info.id) }, "update to the view time") : null));
 }
 
 // ---------------------------------------------------------------------- track
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
 
 function siteControls(refresh) {
+  if (source.fixedSite) return h("p", { class: "note" }, source.privacy);
   const lat = h("input", { type: "number", step: "0.01", min: "-90", max: "90", placeholder: "latitude", "aria-label": "latitude", value: state.site?.lat });
   const lon = h("input", { type: "number", step: "0.01", min: "-180", max: "180", placeholder: "longitude", "aria-label": "longitude (east positive)", value: state.site?.lon });
   const message = h("span", { class: "note" });
@@ -355,7 +362,7 @@ async function tabPredict() {
     return;
   }
   if (token !== state.token || state.tab !== "predict") return;
-  c.replaceChildren(...d.jobs.map(j => jobBlock(id, j, renderJob[j.kind])), ...sections(d.sections));
+  c.replaceChildren(...jobBlocks(id, d.jobs), ...sections(d.sections));
 }
 
 async function tabAnomaly() {
@@ -371,10 +378,14 @@ async function tabAnomaly() {
   if (token !== state.token || state.tab !== "anomaly") return;
   c.replaceChildren(
     d.verdict ? h("p", { class: `verdict ${d.flags.length ? "flag" : d.sections.length ? "" : "neutral"}` }, d.verdict) : "",
-    ...d.jobs.map(j => jobBlock(id, j, renderJob[j.kind])), ...sections(d.sections));
+    ...jobBlocks(id, d.jobs), ...sections(d.sections));
 }
 
 // ----------------------------------------------------------------------- jobs
+// a snapshot offers only the calculations whose results were saved with it
+const jobBlocks = (id, jobs) => jobs.filter(j => !source.snapshot || source.hasResult(j.kind, id))
+  .map(j => jobBlock(id, j, renderJob[j.kind]));
+
 function jobBlock(id, job, render) {
   const out = h("div");
   const button = h("button", {}, job.label);
@@ -544,7 +555,7 @@ function syncControls() {
 $("#play").onclick = () => { state.playing = !(state.playing && state.direction > 0); state.direction = 1; state.live = false; syncControls(); };
 $("#back").onclick = () => { state.playing = !(state.playing && state.direction < 0); state.direction = -1; state.live = false; syncControls(); };
 $("#speed").onchange = e => { state.rate = +e.target.value; };
-$("#now").onclick = () => { goTo(tFromUnix(Date.now() / 1000)); state.live = true; if (state.id) select(state.id); };
+$("#now").onclick = () => { goTo(today()); state.live = !source.snapshot; if (state.id) select(state.id); };
 $("#date").onchange = e => {
   const u = Date.parse(e.target.value + "Z");
   if (Number.isFinite(u)) { goTo(tFromUnix(u / 1000)); if (state.id) select(state.id); }
@@ -569,13 +580,15 @@ for (const b of $("#views").children) {
 }
 
 // say so when the selected spacecraft has no trajectory for the date in view
-let gapShown = false;
+let noted = false;
 function coverageNote() {
   const e = view.extra.get(state.id), limits = e?.path.coverage;
   const gap = limits && (state.t < limits[0] || state.t > limits[1]);
-  if (gap) status(`Not shown: JPL's trajectory for this spacecraft runs only from ${utcText(limits[0]).slice(0, 10)} to ${utcText(limits[1]).slice(0, 10)}.`);
-  else if (gapShown) status("");
-  gapShown = Boolean(gap);
+  const text = gap ? `Not shown: JPL's trajectory for this spacecraft runs only from ${utcText(limits[0]).slice(0, 10)} to ${utcText(limits[1]).slice(0, 10)}.`
+    : source.note?.(state.t) || "";
+  if (text) status(text);
+  else if (noted) status("");
+  noted = Boolean(text);
 }
 
 let previous = performance.now(), clockDrawn = 0;
@@ -612,6 +625,14 @@ async function start() {
     for (const [id, name] of source.quickPicks) {
       $("#chips").append(h("button", { onclick: () => select(id) }, name));
     }
+    for (const moment of source.moments || []) {
+      $("#chips").append(h("button", { onclick: async () => {
+        goTo(moment.t);                 // first, so the panel shows that day's figures
+        await select(moment.id);
+        showAt(moment);
+      } }, moment.label));
+    }
+    if (source.snapshot) $("#now").textContent = "Saved date";
     overview();
   } catch (e) {
     status(`Could not start: ${e.message}`);
